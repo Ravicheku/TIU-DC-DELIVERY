@@ -1,2850 +1,717 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TIU DC – Live Online Admin Master Dashboard</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono for tabular numbers -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#20252b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="TIU DC Delivery Office EOD reporting app">
+<title>TIU DC – Delivery Boy</title>
+<style>
+:root{--navy:#20252b;--blue:#f47b20;--bg:#f2f4f6;--line:#d7dde3;--green:#16834a;--red:#c62828;--yellow:#f2c230;--teal:#17617d}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#142235}
+header{background:var(--navy);color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0 0 5px}
+header small{opacity:.8}
+.tabs{display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;background:white;border-bottom:1px solid var(--line);position:sticky;top:68px;z-index:4}
+.tabs button{flex:0 0 auto;min-height:48px;touch-action:manipulation;cursor:pointer;border:0;background:white;padding:13px 14px;white-space:nowrap;font-weight:bold;color:#526174}
+.tabs button.active{color:var(--blue);border-bottom:3px solid var(--blue)}
+main{padding:14px;max-width:760px;margin:auto}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px;box-shadow:0 2px 7px #14223508}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:13px}
+.metric b{display:block;font-size:21px;margin-top:6px}
+.muted{color:#65758a;font-size:12px}
+label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:white;font-size:16px;color:#142235}
+input[type=number]{appearance:textfield}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:0;border-radius:9px;background:var(--blue);color:white;font-size:15px;font-weight:bold;padding:13px;margin-top:12px;cursor:pointer}
+.btn.green{background:var(--green)}
+.btn.secondary{background:#e8eef5;color:#19334d}
+.btn.danger{background:#fff0ef;color:var(--red)}
+.btn.small{width:auto;padding:8px 10px;font-size:12px;margin:4px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f2fc;color:#14558a;font-size:12px;font-weight:bold}
+.record{border-top:1px solid var(--line);padding:11px 0}
+.record:first-child{border-top:0}
+.record strong{display:block}
+.right{float:right}
+.note{font-size:12px;color:#65758a;line-height:1.5}
+.success{color:var(--green);font-weight:bold}
+.warn{color:var(--red);font-weight:bold}
+.hidden{display:none!important}
+h2{font-size:18px;margin:3px 0 10px}
+h3{font-size:15px;margin:4px 0 8px}
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+.form-grid{display:grid;gap:9px;margin:8px 0 12px}
+.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.form-grid label{font-size:12px;margin:2px 0 5px;min-height:27px}
+.form-grid input,.form-grid select{padding:10px 7px;font-size:15px;min-width:0}
+.result{min-height:41px;border:1px solid #cbd5e1;border-radius:9px;background:#f0f4f8;padding:11px 7px;font-weight:bold;text-align:center;overflow-wrap:anywhere}
+.report-sheet h2{text-align:center;margin-bottom:14px}
+.date-box{display:block;margin:8px 0 12px auto;width:190px;max-width:48%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.denomination-block{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.denomination-block h3{margin:3px 0 8px}
 
-  <style>
-    /* Tabular numbers for crisp financial & shipment alignment */
-    .num-tabular {
-      font-variant-numeric: tabular-nums;
-      font-family: 'JetBrains Mono', monospace;
-    }
+/* TIU DC upgraded entry cards */
+.report-sheet{border-top:6px solid var(--blue);padding:16px}
+.report-sheet h2{background:var(--navy);color:#fff;border-radius:10px;padding:15px 10px;margin:-2px -2px 14px;font-size:20px;letter-spacing:.2px}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.form-grid.three>div{background:#f7f9fb;border:1px solid #dce3e8;border-top:4px solid var(--blue);border-radius:10px;padding:9px 8px;min-width:0;box-shadow:0 2px 5px #1c293508}
+.form-grid.two>div{background:#f7f9fb;border:1px solid #dce3e8;border-left:4px solid var(--teal);border-radius:10px;padding:9px 8px;min-width:0}
+.form-grid>div{display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);align-items:center;column-gap:0}
+.form-grid>div .field-help{grid-column:1/-1}
+.form-grid label{display:block;min-height:0;margin:0 5px 0 0;font-size:12px;line-height:1.2;color:#374151}
+.form-grid input,.form-grid select{width:100%;min-width:0;display:block;padding:10px 7px;font-size:16px;font-weight:700;border:1px solid #c8d1da;border-radius:8px}
+.form-grid .result{width:100%;min-width:0;min-height:40px;padding:10px 4px;font-size:17px;background:#fff;border:1px solid #d3dbe3;border-radius:8px}
+.metric-good{background:#e6f5eb!important;border:2px solid #16834a!important;color:#12683b!important}
+.metric-mid{background:#fff6d9!important;border:2px solid #e0ad18!important;color:#805d00!important}
+.metric-low{background:#ffebeb!important;border:2px solid #c62828!important;color:#a21d1d!important}
+#deliveryPercent{font-size:20px;font-weight:900}
+#shortAmount{font-size:19px;font-weight:900}
+#shortAmount.short-alert{background:#ffebeb!important;border:2px solid #c62828!important;color:#b42318!important}
+#shortAmount.short-ok{background:#e8f5ec!important;border:2px solid #16834a!important;color:#12683b!important}
+.denomination-block{background:#f8fafc;border:1px solid #d9e0e7;border-radius:11px;padding:12px;margin-top:12px}
+.denomination-block h3{background:var(--navy);color:white;border-left:5px solid var(--blue);border-radius:7px;padding:10px;margin:0 0 10px}
+#cashCalc{font-weight:700}
+.field-help{font-size:11px;color:#667085;margin:5px 0 0}
+#remarks{font-size:16px;min-height:66px}
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+.status-banner{margin-top:10px;padding:11px 13px;border-radius:9px;font-size:13px;font-weight:bold;text-align:center}
+.status-ok{background:#e8f5ec;color:#12683b;border:1px solid #86efac}
+.status-warn{background:#fff6d9;color:#805d00;border:1px solid #fde047}
+.status-err{background:#ffebeb;color:#b42318;border:1px solid #fca5a5}
 
-    /* Print Stylesheet for clean A4 Office EOD Sheets */
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 11px !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only {
-        display: block !important;
-      }
-      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
-        box-shadow: none !important;
-      }
-      .border {
-        border-color: #94a3b8 !important;
-      }
-      table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-      }
-      th, td {
-        padding: 4px 6px !important;
-        border: 1px solid #94a3b8 !important;
-      }
-      @page {
-        size: A4 landscape;
-        margin: 10mm;
-      }
-    }
-  </style>
+@media(max-width:560px){
+ main{padding:9px}
+ .card{padding:11px}
+ .report-sheet{padding:11px}
+ .report-sheet h2{font-size:19px}
+ .form-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid label{font-size:12px}
+ .form-grid input,.form-grid select{font-size:17px;padding:11px 8px}
+ .form-grid .result{font-size:18px;min-height:44px}
+ .denomination-block{padding:9px}
+}
+@media(max-width:360px){
+ .form-grid.three,.form-grid.two{grid-template-columns:1fr}
+ .form-grid.three>div,.form-grid.two>div{display:grid;grid-template-columns:42% 58%;align-items:center}
+ .form-grid label{margin:0;font-size:13px}
+ .form-grid input,.form-grid .result{margin:0}
+}
+#teamAdminCard,#teamDetailsCard{display:none!important}
+</style>
 </head>
-<body class="bg-[#F8FAFC] text-slate-800 min-h-screen flex flex-col antialiased selection:bg-sky-600 selection:text-white">
-
-  <!-- Toast Notification Banner (Replaces alert) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
-
-  <!-- Top Navigation Header -->
-  <header class="bg-[#0F172A] text-white shadow-md sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand & Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-inner font-extrabold text-base tracking-tight">
-          TIU
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white">TIU DC – Live Online Admin Master Dashboard</h1>
-            <span id="live-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-              <span id="live-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="live-status-text">Offline / Not Linked</span>
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-400">Real-Time Google Sheet Cloud Sync &bull; Every Boy's EOD, Denominations &amp; Payments</p>
-        </div>
-      </div>
-
-      <!-- Live Sync Controls & Setup -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Auto-Refresh Selector -->
-        <div class="flex items-center bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
-          <i class="fa-solid fa-bolt text-amber-400 mr-1.5 text-[11px]"></i>
-          <label for="auto-refresh-select" class="text-slate-300 mr-1.5 hidden sm:inline">Auto-Sync:</label>
-          <select id="auto-refresh-select" onchange="handleAutoRefreshChange()"
-                  class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
-            <option value="0" class="bg-slate-900">Off</option>
-            <option value="30" selected class="bg-slate-900">30s</option>
-            <option value="60" class="bg-slate-900">60s</option>
-          </select>
-        </div>
-
-        <!-- Sync Now Button -->
-        <button id="btn-sync-now" onclick="syncFromCloud(false)"
-                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-          <i id="sync-now-icon" class="fa-solid fa-rotate"></i>
-          <span>Sync Now</span>
-        </button>
-
-        <!-- Setup & Apps Script Modal Button -->
-        <button onclick="openModal('setup-modal')"
-                class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
-          <span>Connect / Apps Script</span>
-        </button>
-
-        <!-- Add / Import Fallback Button -->
-        <button onclick="openEntryModal()"
-                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
-                title="Manual Entry or Offline File Import">
-          <i class="fa-solid fa-plus text-emerald-400"></i>
-          <span class="hidden md:inline">Manual Entry</span>
-        </button>
-      </div>
+<body>
+<header>
+  <h1>TIU DC – Delivery Boy App</h1>
+  <small>Daily delivery & COD reporting · Auto Admin Upload + WhatsApp Share</small>
+</header>
+<nav class="tabs">
+  <button type="button" class="active" data-tab="home" onclick="showTab('home')">Dashboard</button>
+  <button type="button" data-tab="entry" onclick="showTab('entry')">Daily Report + Cash</button>
+  <button type="button" data-tab="history" onclick="showTab('history')">History</button>
+  <button type="button" data-tab="settings" onclick="showTab('settings')">Settings</button>
+</nav>
+<main>
+  <!-- DASHBOARD TAB -->
+  <section id="home" class="panel active">
+    <div class="grid">
+      <div class="metric"><span class="muted">Assigned today</span><b id="mAssigned">0</b></div>
+      <div class="metric"><span class="muted">Delivered today</span><b id="mDelivered">0</b></div>
+      <div class="metric"><span class="muted">Delivery %</span><b id="mPercent">0%</b></div>
+      <div class="metric"><span class="muted">Pending</span><b id="mPending">0</b></div>
+      <div class="metric"><span class="muted">COD cash</span><b id="mCash">₹0</b></div>
+      <div class="metric"><span class="muted">COD account / UPI</span><b id="mUpi">₹0</b></div>
     </div>
-  </header>
-
-  <!-- Print Header (Only visible when printing A4 report) -->
-  <div class="hidden print-only p-4 border-b-2 border-slate-900 mb-4">
-    <div class="flex justify-between items-end">
-      <div>
-        <h1 class="text-xl font-bold uppercase tracking-wide">TIU DC – Daily Office Master EOD &amp; COD Reconciliation Sheet</h1>
-        <p class="text-xs text-slate-600" id="print-subtitle">Report Date: All Dates</p>
-      </div>
-      <div class="text-right text-xs">
-        <p>Generated: <span id="print-timestamp"></span></p>
-        <p>Target Delivery Strike Rate: <strong>&ge; 89.0%</strong> (Excl. Pickups)</p>
-      </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Today's summary</h3>
+      <div id="todaySummary" class="muted">No report saved for today.</div>
+      <div id="homeConnBadge" style="margin-top:8px"></div>
     </div>
-  </div>
+    <div class="card">
+      <h3>Quick Backup</h3>
+      <p class="note">Tapping <strong>Upload to Admin &amp; Share (WhatsApp)</strong> saves on this phone, replaces any earlier entry for the same date on the Admin Dashboard, and shares the report image.</p>
+      <button class="btn secondary" onclick="exportCSV()">Export this phone's reports (CSV)</button>
+    </div>
+  </section>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-
-    <!-- Quick Connection Banner (Shown if Google Sheet URL is not yet configured) -->
-    <div id="setup-alert-banner" class="bg-gradient-to-r from-sky-900 to-indigo-900 text-white rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 no-print">
-      <div class="flex items-start sm:items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-sky-300 text-lg">
-          <i class="fa-solid fa-satellite-dish"></i>
-        </div>
-        <div>
-          <h2 class="text-sm font-bold">Live Google Sheet Sync Not Connected Yet</h2>
-          <p class="text-xs text-sky-100/90 mt-0.5">
-            Paste your Google Apps Script Web App URL once so every delivery boy's phone data automatically appears here live.
-          </p>
-        </div>
+  <!-- DAILY REPORT + CASH TAB -->
+  <section id="entry" class="panel">
+    <div class="card report-sheet" id="reportSheet">
+      <h2>TIU DC – DAILY EOD REPORT</h2>
+      <input id="date" class="date-box" type="date" aria-label="Report date">
+      <div class="form-grid two">
+        <div style="grid-column:1/-1"><input id="entryBoyName" type="text" placeholder="Enter delivery boy name"></div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="loadDemoData()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer">
-          Load Demo Data
-        </button>
-        <button onclick="openModal('setup-modal')" class="px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-sky-50 text-xs font-bold shadow-sm transition cursor-pointer">
-          Setup Live Sync &rarr;
-        </button>
+      <div class="form-grid three performance-grid">
+        <div><label>ASSIGNED</label><input id="assigned" type="number" min="0"></div>
+        <div><label>DELIVERED</label><input id="delivered" type="number" min="0"></div>
+        <div><label>DELIVERY %</label><div class="result" id="deliveryPercent">—</div></div>
+        <div><label>PICKUPS</label><input id="picked" type="number" min="0"></div>
+        <div><label>PACKED</label><input id="packed" type="number" min="0"></div>
+        <div><label>TOTAL</label><div class="result" id="totalDone">—</div></div>
       </div>
+      <div class="field-help">Performance is calculated only as Delivered ÷ Assigned × 100. Pickups are not included in performance.</div>
+      <div class="form-grid two">
+        <div><label>COD (₹)</label><input id="codTotal" type="number" min="0" step=".01"></div>
+        <div><label>ACCOUNT (₹)</label><input id="codUpi" type="number" min="0" step=".01"></div>
+      </div>
+      <div class="form-grid two">
+        <div><label>COD CASH (₹)</label><input id="codCash" type="number" min="0" step=".01"><div class="field-help" id="cashBeside">TOTAL: —</div></div>
+        <div><label>SHORT</label><div class="result" id="shortAmount">—</div></div>
+      </div>
+      <div class="denomination-block">
+        <h3>Cash Denomination</h3>
+        <div class="form-grid three">
+          <div><label>₹500</label><input id="n500" type="number" min="0"></div>
+          <div><label>₹200</label><input id="n200" type="number" min="0"></div>
+          <div><label>₹100</label><input id="n100" type="number" min="0"></div>
+          <div><label>₹50</label><input id="n50" type="number" min="0"></div>
+          <div><label>₹20</label><input id="n20" type="number" min="0"></div>
+          <div><label>₹10</label><input id="n10" type="number" min="0"></div>
+        </div>
+        <div class="form-grid two">
+          <div><label>COINS (₹)</label><input id="coins" type="number" min="0" step=".01"></div>
+          <div><label>TOTAL (₹)</label><div class="result" id="cashTotalDisplay">—</div></div>
+        </div>
+        <p class="note" id="cashCalc">TOTAL: —</p>
+      </div>
+      <label>Remarks</label><textarea id="remarks" rows="2" placeholder="Enter remarks"></textarea>
+      <p class="note" id="calc">Pending deliveries: 0</p>
     </div>
 
-    <!-- Filter & Action Toolbar -->
-    <section class="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 no-print">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <!-- SINGLE COMBINED ACTION BUTTON: UPLOAD (REPLACES OLD) + SHARE ON WHATSAPP -->
+    <button id="mainUploadShareBtn" class="btn green" style="font-size:16px;padding:15px" onclick="uploadAndShareReport()">Upload to Admin &amp; Share (WhatsApp)</button>
+    <div id="uploadFeedback" class="status-banner hidden"></div>
+  </section>
 
-        <!-- Left: Date Preset & Boy Filters -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <label for="filter-preset" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Period</label>
-            <select id="filter-preset" onchange="handlePresetChange()"
-                    class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
-              <option value="today">Today</option>
-              <option value="yesterday">Yesterday</option>
-              <option value="single">Custom Single Date</option>
-              <option value="last7">Last 7 Days</option>
-              <option value="month">This Month</option>
-              <option value="range">Custom Date Range</option>
-              <option value="all">All Recorded Dates</option>
-            </select>
-          </div>
-
-          <div id="single-date-wrap">
-            <label for="filter-date" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
-            <input type="date" id="filter-date" onchange="onManualDateInput()"
-                   class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          </div>
-
-          <div id="range-date-wrap" class="hidden flex items-center gap-2">
-            <div>
-              <label for="filter-start" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">From</label>
-              <input type="date" id="filter-start" onchange="renderDashboard()"
-                     class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            </div>
-            <div>
-              <label for="filter-end" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">To</label>
-              <input type="date" id="filter-end" onchange="renderDashboard()"
-                     class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            </div>
-          </div>
-
-          <div>
-            <label for="filter-boy" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Delivery Boy</label>
-            <select id="filter-boy" onchange="renderDashboard()"
-                    class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 min-w-[160px] focus:outline-none focus:ring-2 focus:ring-sky-500">
-              <option value="ALL">All Delivery Boys</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Right: WhatsApp Summary, CSV, Import & Print -->
-        <div class="flex flex-wrap items-center gap-2 pt-2 lg:pt-4 border-t lg:border-t-0 border-slate-100">
-          <button onclick="copyWhatsAppSummary()"
-                  class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
-            <span>Copy WhatsApp EOD</span>
-          </button>
-
-          <button onclick="exportMasterCSV()"
-                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-file-csv text-sky-600"></i>
-            <span>Export CSV</span>
-          </button>
-
-          <button onclick="openModal('offline-import-modal')"
-                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
-                  title="Import offline CSV/JSON files">
-            <i class="fa-solid fa-file-import text-indigo-600"></i>
-            <span>Offline Import</span>
-          </button>
-
-          <button onclick="window.print()"
-                  class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-print"></i>
-            <span>Print A4</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Status Bar -->
-      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <div class="flex flex-wrap items-center gap-3">
-          <span>Showing <strong id="record-count-label" class="text-slate-800">0</strong> EOD reports &amp; <strong id="payment-count-label" class="text-slate-800">0</strong> payment logs</span>
-          <span id="last-sync-label" class="text-slate-400">&bull; Waiting for sync</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <button onclick="loadDemoData()" class="text-sky-600 hover:text-sky-700 font-medium underline cursor-pointer">Load Sample Data</button>
-          <span class="text-slate-300">|</span>
-          <button onclick="confirmClearAllData(event)" class="text-rose-600 hover:text-rose-700 font-medium cursor-pointer">Clear Local Cache</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pending / Missing Boys Submission Tracker (For Single Date Views) -->
-    <section id="roster-tracker-section" class="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">
-            <i class="fa-solid fa-user-check"></i>
-          </span>
-          <div>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-900">
-              Daily Submission Status (<span id="roster-date-label">Today</span>)
-            </h2>
-            <p class="text-[11px] text-slate-500">Track who has submitted their EOD report vs who is still pending</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button id="btn-whatsapp-reminder" onclick="copyMissingBoysReminder()"
-                  class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-brands fa-whatsapp text-amber-600"></i>
-            <span>Copy Pending Reminder</span>
-          </button>
-          <button onclick="openModal('roster-modal')"
-                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-users-gear"></i>
-            <span>Edit Boy List</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="roster-pills-container" class="flex flex-wrap gap-2">
-        <!-- Boy submission status badges injected by JS -->
-      </div>
-    </section>
-
-    <!-- Top Executive KPI Cards (9 Operational Metrics) -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3">
-      <!-- 1. Total Assigned -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Assigned</span>
-          <i class="fa-solid fa-boxes-stacked text-slate-400 text-xs"></i>
-        </div>
-        <div id="kpi-assigned" class="text-xl font-extrabold text-slate-900 num-tabular">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Total OFD</div>
-      </div>
-
-      <!-- 2. Delivered -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Delivered</span>
-          <i class="fa-solid fa-circle-check text-[#059669] text-xs"></i>
-        </div>
-        <div id="kpi-delivered" class="text-xl font-extrabold text-[#059669] num-tabular">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Completed</div>
-      </div>
-
-      <!-- 3. Pending -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Pending</span>
-          <i class="fa-solid fa-clock text-[#D97706] text-xs"></i>
-        </div>
-        <div id="kpi-pending" class="text-xl font-extrabold text-[#D97706] num-tabular">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Undelivered</div>
-      </div>
-
-      <!-- 4. Team Delivery % (Excl. Pickups) -->
-      <div id="kpi-rate-card" class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Delivery %</span>
-          <i class="fa-solid fa-chart-line text-sky-500 text-xs"></i>
-        </div>
-        <div id="kpi-rate" class="text-xl font-extrabold text-slate-900 num-tabular">0.0%</div>
-        <div id="kpi-rate-badge" class="text-[11px] font-medium text-slate-500 mt-0.5">Target &ge; 89%</div>
-      </div>
-
-      <!-- 5. Pickups & Packed -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Pickups</span>
-          <i class="fa-solid fa-dolly text-indigo-500 text-xs"></i>
-        </div>
-        <div class="flex items-baseline gap-1.5">
-          <span id="kpi-pickups" class="text-xl font-extrabold text-indigo-600 num-tabular">0</span>
-          <span class="text-[11px] font-semibold text-slate-500 num-tabular">(<span id="kpi-packed">0</span> pkd)</span>
-        </div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Excl. from %</div>
-      </div>
-
-      <!-- 6. Total COD -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Total COD</span>
-          <i class="fa-solid fa-indian-rupee-sign text-slate-700 text-xs"></i>
-        </div>
-        <div id="kpi-total-cod" class="text-lg font-extrabold text-slate-900 num-tabular truncate">₹0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Cash + UPI</div>
-      </div>
-
-      <!-- 7. COD Cash -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">COD Cash</span>
-          <i class="fa-solid fa-money-bill-wave text-[#059669] text-xs"></i>
-        </div>
-        <div id="kpi-cash" class="text-lg font-extrabold text-[#059669] num-tabular truncate">₹0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Physical Cash</div>
-      </div>
-
-      <!-- 8. Account / UPI -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Account/UPI</span>
-          <i class="fa-solid fa-qrcode text-sky-600 text-xs"></i>
-        </div>
-        <div id="kpi-upi" class="text-lg font-extrabold text-sky-700 num-tabular truncate">₹0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Digital / QR</div>
-      </div>
-
-      <!-- 9. Total Short & Payment Logs -->
-      <div id="kpi-short-card" class="bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0] transition-colors">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider">Total Short</span>
-          <i class="fa-solid fa-triangle-exclamation text-slate-400 text-xs" id="kpi-short-icon"></i>
-        </div>
-        <div id="kpi-short" class="text-lg font-extrabold text-slate-900 num-tabular truncate">₹0</div>
-        <div id="kpi-short-sub" class="text-[11px] text-slate-500 mt-0.5 truncate">Pay Logs: <strong id="kpi-payments-total">₹0</strong></div>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs for 4 Operational Views -->
-    <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-      <div class="flex overflow-x-auto border-b border-slate-200 bg-slate-50/80 px-2 sm:px-4 pt-2 gap-1 sm:gap-2 no-print">
-        <button id="nav-tab-eod" onclick="switchMainTab('eod')"
-                class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-sky-600 text-sky-700 whitespace-nowrap flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-table-list"></i>
-          <span>1. Boy-Wise Daily EOD (All Fields)</span>
-        </button>
-
-        <button id="nav-tab-denom" onclick="switchMainTab('denom')"
-                class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-money-bills"></i>
-          <span>2. Cash Denomination &amp; CDM</span>
-        </button>
-
-        <button id="nav-tab-payments" onclick="switchMainTab('payments')"
-                class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-receipt"></i>
-          <span>3. Payment History &amp; UTR Log</span>
-          <span id="tab-payment-badge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700 num-tabular">0</span>
-        </button>
-
-        <button id="nav-tab-trends" onclick="switchMainTab('trends')"
-                class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-chart-column"></i>
-          <span>4. Cumulative Boy Leaderboard</span>
-        </button>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- TAB 1: BOY-WISE DAILY EOD TABLE (ALL FIELDS)                        -->
-      <!-- =================================================================== -->
-      <div id="view-tab-eod">
-        <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">All Delivery Boys Combined EOD Sheet</h3>
-            <p class="text-xs text-slate-500">Click any row to inspect exact note denominations, timestamps &amp; remarks</p>
-          </div>
-          <div class="relative no-print">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" id="table-search" oninput="renderDashboard()" placeholder="Search boy or remarks..."
-                   class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 w-48 sm:w-60" />
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-[#0F172A] text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
-                <th class="py-3 px-3.5 whitespace-nowrap">Date</th>
-                <th class="py-3 px-3.5 whitespace-nowrap">Delivery Boy</th>
-                <th class="py-3 px-3 text-right whitespace-nowrap">Assigned</th>
-                <th class="py-3 px-3 text-right whitespace-nowrap">Delivered</th>
-                <th class="py-3 px-3 text-right whitespace-nowrap">Pending</th>
-                <th class="py-3 px-3 text-center whitespace-nowrap">Del %</th>
-                <th class="py-3 px-3 text-right whitespace-nowrap">Pickups</th>
-                <th class="py-3 px-3 text-right whitespace-nowrap">Packed</th>
-                <th class="py-3 px-3.5 text-right whitespace-nowrap">Total COD</th>
-                <th class="py-3 px-3.5 text-right whitespace-nowrap">Account/UPI</th>
-                <th class="py-3 px-3.5 text-right whitespace-nowrap">Cash Coll.</th>
-                <th class="py-3 px-3.5 text-right whitespace-nowrap">Denom Total</th>
-                <th class="py-3 px-3.5 text-right whitespace-nowrap">Short (₹)</th>
-                <th class="py-3 px-3.5 whitespace-nowrap">Remarks</th>
-                <th class="py-3 px-3.5 text-center whitespace-nowrap no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="reports-tbody" class="divide-y divide-slate-200 text-xs sm:text-[13px]">
-              <!-- Rows injected by JS -->
-            </tbody>
-            <tfoot id="reports-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 text-xs sm:text-[13px]">
-              <!-- Totals row injected by JS -->
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- Empty State -->
-        <div id="empty-state" class="hidden py-12 px-4 text-center">
-          <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
-            <i class="fa-solid fa-cloud-arrow-down"></i>
-          </div>
-          <h3 class="text-sm font-bold text-slate-800">No EOD Reports Found for Selected Period</h3>
-          <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
-            Click <strong>Sync Now</strong> to pull live reports from your connected Google Sheet, or click <strong>Connect / Apps Script</strong> to set up live sync.
-          </p>
-          <div class="mt-4 flex flex-wrap justify-center gap-2 no-print">
-            <button onclick="syncFromCloud(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-rotate mr-1"></i> Sync Live Sheet
-            </button>
-            <button onclick="openModal('setup-modal')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">
-              Setup Google Apps Script
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- TAB 2: CASH DENOMINATION & OFFICE CDM RECONCILIATION                -->
-      <!-- =================================================================== -->
-      <div id="view-tab-denom" class="hidden p-4 sm:p-6 space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left 7 Cols: Combined Office Cash Bundle Calculator -->
-          <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <i class="fa-solid fa-money-bills text-[#059669]"></i>
-                  <span>Combined Office Cash Bundle Calculator</span>
-                </h3>
-                <p class="text-xs text-slate-500">Total pieces of each currency note summed across all filtered delivery boys</p>
-              </div>
-              <span id="denom-status-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
-                No Cash Data
-              </span>
-            </div>
-
-            <div class="p-5">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="denom-grid">
-                <!-- Denomination cards injected by JS -->
-              </div>
-
-              <div class="mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="p-3.5 rounded-xl bg-white border border-slate-200">
-                  <div class="text-[11px] font-bold uppercase text-slate-500">Expected COD Cash</div>
-                  <div id="recon-expected-cash" class="text-base font-extrabold text-slate-900 num-tabular mt-0.5">₹0</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-white border border-slate-200">
-                  <div class="text-[11px] font-bold uppercase text-slate-500">Counted Denom Total</div>
-                  <div id="recon-denom-total" class="text-base font-extrabold text-[#059669] num-tabular mt-0.5">₹0</div>
-                </div>
-                <div id="recon-diff-box" class="p-3.5 rounded-xl bg-white border border-slate-200">
-                  <div class="text-[11px] font-bold uppercase text-slate-500">Bundle Variance</div>
-                  <div id="recon-diff" class="text-base font-extrabold text-slate-900 num-tabular mt-0.5">₹0</div>
-                </div>
-              </div>
-
-              <!-- Flagged Boys whose Denomination Total != COD Cash -->
-              <div id="denom-mismatch-list" class="mt-4 hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                <!-- Populated dynamically if any boy has a denomination mismatch -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Right 5 Cols: Office CDM / Bank Deposit Verification -->
-          <div class="lg:col-span-5 bg-slate-50/70 rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="px-5 py-4 border-b border-slate-200 bg-white">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <i class="fa-solid fa-building-columns text-indigo-600"></i>
-                  <span>Office CDM / Bank Deposit Verification</span>
-                </h3>
-                <p class="text-xs text-slate-500">Verify physical cash counted at TIU DC office before CDM deposit</p>
-              </div>
-
-              <div class="p-5 space-y-4">
-                <div>
-                  <label for="office-physical-cash" class="block text-xs font-bold text-slate-700 mb-1">
-                    Actual Physical Cash Counted at Office (₹)
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-                    <input type="number" id="office-physical-cash" oninput="updateOfficeDepositCheck()" placeholder="Enter actual cash counted..."
-                           class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold num-tabular focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 text-xs">
-                  <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100">
-                    <span class="text-indigo-700 font-semibold block">System Cash Expected</span>
-                    <span id="office-expected-display" class="text-base font-extrabold text-indigo-950 num-tabular mt-1 block">₹0</span>
-                  </div>
-                  <div id="office-deposit-diff-card" class="p-3.5 rounded-xl bg-white border border-slate-200">
-                    <span class="text-slate-600 font-semibold block">Office Drawer Diff</span>
-                    <span id="office-deposit-diff" class="text-base font-extrabold text-slate-900 num-tabular mt-1 block">₹0</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label for="office-cdm-ref" class="block text-xs font-bold text-slate-700 mb-1">
-                    Bank / CDM Deposit Slip or UTR Reference
-                  </label>
-                  <input type="text" id="office-cdm-ref" oninput="saveOfficeMeta()" placeholder="e.g., SBI/HDFC CDM ₹42,500 Slip #88392"
-                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                </div>
-              </div>
-            </div>
-
-            <div class="px-5 py-3 bg-white border-t border-slate-200 text-xs text-slate-500 flex items-center justify-between">
-              <span><i class="fa-solid fa-shield-halved text-[#059669] mr-1"></i> Saved locally per date</span>
-              <button onclick="autoFillOfficeCash()" class="text-indigo-600 hover:text-indigo-700 font-bold cursor-pointer">
-                Match Expected Cash
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- TAB 3: PAYMENT HISTORY & UTR LOG (ALL BOYS COMBINED)                -->
-      <!-- =================================================================== -->
-      <div id="view-tab-payments" class="hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">All Delivery Boys Payment &amp; Settlement Entries</h3>
-            <p class="text-xs text-slate-500">Individual Cash handovers, Account/UPI transfers &amp; Bank deposits logged on boys' phones</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <select id="payment-mode-filter" onchange="renderPaymentsTab()"
-                    class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800">
-              <option value="ALL">All Payment Modes</option>
-              <option value="Cash">Cash</option>
-              <option value="Account/UPI">Account / UPI</option>
-              <option value="Bank Deposit">Bank Deposit</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Payment Mode Sub-Summary Cards -->
-        <div id="payment-mode-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50/70 border-b border-slate-200">
-          <!-- Mode summary cards injected by JS -->
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-[#0F172A] text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
-                <th class="py-3 px-4 whitespace-nowrap">Date</th>
-                <th class="py-3 px-4 whitespace-nowrap">Delivery Boy</th>
-                <th class="py-3 px-4 whitespace-nowrap">Payment Mode</th>
-                <th class="py-3 px-4 text-right whitespace-nowrap">Amount (₹)</th>
-                <th class="py-3 px-4 whitespace-nowrap">Reference / UTR</th>
-                <th class="py-3 px-4 whitespace-nowrap">Received By</th>
-                <th class="py-3 px-4 whitespace-nowrap">Remarks</th>
-              </tr>
-            </thead>
-            <tbody id="payments-tbody" class="divide-y divide-slate-200 text-xs sm:text-[13px]">
-              <!-- Payment rows injected by JS -->
-            </tbody>
-          </table>
-        </div>
-
-        <div id="payments-empty-state" class="hidden py-10 px-4 text-center text-xs text-slate-500">
-          No individual payment log entries found for the selected filter.
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- TAB 4: CUMULATIVE BOY LEADERBOARD & MULTI-DAY PERFORMANCE           -->
-      <!-- =================================================================== -->
-      <div id="view-tab-trends" class="hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-slate-200 bg-white">
-          <h3 class="text-sm font-bold text-slate-900">Cumulative Delivery Boy Performance Leaderboard</h3>
-          <p class="text-xs text-slate-500">Aggregated totals per boy across the selected period (Switch Period to "Last 7 Days" or "This Month" above to compare)</p>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-[#0F172A] text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
-                <th class="py-3 px-4">Rank</th>
-                <th class="py-3 px-4">Delivery Boy</th>
-                <th class="py-3 px-3 text-center">Days Worked</th>
-                <th class="py-3 px-3 text-right">Total Assigned</th>
-                <th class="py-3 px-3 text-right">Total Delivered</th>
-                <th class="py-3 px-3 text-right">Total Pending</th>
-                <th class="py-3 px-3 text-center">Cumulative Del %</th>
-                <th class="py-3 px-3 text-right">Total Pickups</th>
-                <th class="py-3 px-4 text-right">Total COD</th>
-                <th class="py-3 px-4 text-right">Total Short</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-tbody" class="divide-y divide-slate-200 text-xs sm:text-[13px]">
-              <!-- Leaderboard rows injected by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <!-- HISTORY TAB -->
+  <section id="history" class="panel">
+    <div class="card">
+      <h2>Payment history</h2>
+      <label>Date</label><input id="payDate" type="date">
+      <label>Payment mode</label><select id="payMode"><option>Cash</option><option>Account / UPI</option><option>Bank Deposit</option><option>Other</option></select>
+      <label>Amount (₹)</label><input id="payAmount" type="number" min="0" step=".01">
+      <label>Reference / UTR</label><input id="payRef" placeholder="Optional transaction reference">
+      <label>Received by</label><input id="receivedBy" placeholder="Office staff name">
+      <label>Remarks</label><textarea id="payRemarks" rows="2"></textarea>
+      <button class="btn" onclick="savePayment()">Save &amp; Upload Payment</button>
     </div>
+    <div class="card">
+      <h3>Saved reports &amp; payments</h3>
+      <div id="records"></div>
+    </div>
+  </section>
 
-  </main>
+  <!-- SETTINGS TAB -->
+  <section id="settings" class="panel">
+    <div class="card">
+      <h2>Delivery boy names &amp; phone setup</h2>
+      <p class="note">Edit the names below. Choose which delivery boy this phone belongs to. Changes are saved on this phone only.</p>
+      <label>Delivery Boy 1 name</label><input id="name0" placeholder="Enter name">
+      <label>Delivery Boy 2 name</label><input id="name1" placeholder="Enter name">
+      <label>Delivery Boy 3 name</label><input id="name2" placeholder="Enter name">
+      <label>Delivery Boy 4 name</label><input id="name3" placeholder="Enter name">
+      <label>Delivery Boy 5 name</label><input id="name4" placeholder="Enter name">
+      <button class="btn secondary" onclick="saveNames()">Save delivery boy names</button>
+      <label>This phone is assigned to</label><select id="settingsBoy"></select>
+      <button class="btn" onclick="setProfile()">Save phone assignment</button>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 no-print mt-8">
-    <p>TIU DC Live Operations Center &bull; Direct Google Sheets Cloud Sync + Offline Backup Ready</p>
-  </footer>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: GOOGLE SHEET LIVE SYNC & APPS SCRIPT SETUP (1-CLICK COPY)    -->
-  <!-- ===================================================================== -->
-  <div id="setup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold flex items-center gap-2">
-            <i class="fa-solid fa-cloud-arrow-up text-sky-400"></i>
-            <span>Live Online Sync Setup &amp; Google Apps Script</span>
-          </h3>
-          <p class="text-xs text-slate-400">Connect all delivery boys' phones directly to this Admin Dashboard via Google Sheets</p>
+      <div class="card" style="margin-top:14px;border:2px solid #f47b20">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Office Admin Connection</h3>
+          <button type="button" class="btn small secondary" onclick="$('adminSetupBox').classList.toggle('hidden')">Admin Setup</button>
         </div>
-        <button onclick="closeModal('setup-modal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div id="syncStatus" class="note" style="margin-top:6px">Checking connection…</div>
+        <div id="adminSetupBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+          <p class="note">Admin only: Paste the Google Apps Script Web App URL once (or open the 1-click WhatsApp setup link sent by Admin).</p>
+          <label>Google Sheet Sync URL</label>
+          <input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          <button class="btn green" onclick="saveSyncUrl()">Save Sync URL</button>
+          <button class="btn secondary" onclick="syncNow()">Retry Pending Sync</button>
+        </div>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
-        <!-- Step A: Connect URL Box -->
-        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-extrabold text-sky-950 text-sm">Step 1: Paste Your Google Apps Script Web App URL</span>
-            <button onclick="copyShareableAdminLink()" class="text-sky-700 hover:text-sky-900 font-bold underline cursor-pointer">
-              <i class="fa-solid fa-link mr-1"></i>Copy Admin Bookmark Link
-            </button>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                   oninput="updateBoyShareLinkPreview()"
-                   class="flex-1 px-3.5 py-2.5 rounded-xl border border-sky-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <button onclick="saveAndConnectUrl()"
-                    class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-plug-circle-check mr-1"></i> Save &amp; Sync Live
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button id="btn-test-conn" onclick="runConnectionSelfTest()"
-                    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-xs transition cursor-pointer flex items-center gap-1.5">
-              <i class="fa-solid fa-vial-circle-check"></i>
-              <span>Test Connection &amp; Send Test Report</span>
-            </button>
-            <span id="test-conn-result" class="text-[11px] font-bold text-slate-600"></span>
-          </div>
-        </div>
+      <button class="btn secondary" onclick="exportCSV()">Export reports to CSV</button>
+      <button class="btn secondary" onclick="exportBackup()">Export full backup (JSON)</button>
+      <label>Restore backup (JSON)</label><input id="restoreFile" type="file" accept=".json,application/json">
+      <button class="btn secondary" onclick="restoreBackup()">Restore backup</button>
+    </div>
+  </section>
+</main>
 
-        <!-- Step B: 1-Click WhatsApp Link for Delivery Boys -->
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-emerald-950 text-sm">
-              <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>Step 2: Send 1-Click Setup Link to Delivery Boys
-            </span>
-          </div>
-          <p class="text-[11px] text-emerald-900">
-            Boys don't need to enter any URL! Send this link on your WhatsApp group—when a boy opens it once, their phone connects permanently.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="boy-share-link-output" readonly
-                   value="https://ravicheku.github.io/TIU-DC-DELIVERY/"
-                   class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-white text-[11px] font-mono text-slate-700" />
-            <button onclick="copyBoyWhatsAppLink()"
-                    class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer whitespace-nowrap">
-              <i class="fa-regular fa-copy mr-1"></i> Copy Link
-            </button>
-            <button onclick="shareBoyLinkOnWhatsApp()"
-                    class="px-3.5 py-2 rounded-xl bg-[#16834a] hover:bg-emerald-600 text-white font-bold cursor-pointer whitespace-nowrap">
-              <i class="fa-brands fa-whatsapp mr-1"></i> Share on WhatsApp
-            </button>
-          </div>
-        </div>
+<script>
+// Optional: Paste your Google Apps Script /exec URL here so every phone works out-of-the-box without setup:
+const DEFAULT_ADMIN_SYNC_URL = "";
 
-        <!-- Step C: Simple Setup Guide -->
-        <div class="space-y-2">
-          <h4 class="font-extrabold text-slate-900 text-sm">Step 3: Google Apps Script Setup (If Reports Aren't Arriving)</h4>
-          <ol class="list-decimal list-inside space-y-1.5 text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200 leading-relaxed">
-            <li>Open your <strong>Google Sheet &rarr; Extensions &rarr; Apps Script</strong>.</li>
-            <li>Replace all code in <code>Code.gs</code> with the script below and click <strong>Save (Ctrl+S)</strong>.</li>
-            <li>Click <strong>Deploy &rarr; New Deployment</strong> (important: create a <em>New</em> deployment after editing code!) &rarr; Type: <strong>Web app</strong>.</li>
-            <li>Set <em>Execute as:</em> <strong>Me</strong> and <em>Who has access:</em> <strong>Anyone</strong> &rarr; Click <strong>Deploy</strong>.</li>
-            <li>Copy the <strong>Web App URL</strong> (<code>.../exec</code>), paste it in Step 1 above, and click <strong>Test Connection</strong>.</li>
-          </ol>
-        </div>
+const $=id=>document.getElementById(id);
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 
-        <!-- Step D: Universal Apps Script Code -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="font-extrabold text-slate-900 text-sm">Battle-Tested Google Apps Script (<code>Code.gs</code>)</h4>
-            <button onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm cursor-pointer">
-              <i class="fa-regular fa-copy mr-1"></i> Copy Google Apps Script Code
-            </button>
-          </div>
-          <pre id="apps-script-code" class="bg-[#0F172A] text-emerald-300 p-4 rounded-xl overflow-x-auto font-mono text-[11px] leading-relaxed max-h-72">// TIU DC Delivery Boy App + Live Admin Dashboard Backend (Code.gs)
-// Supports e.parameter.payload (form POST), raw JSON POST, JSONP (?action=list&callback=...),
-// and normalizes Asia/Kolkata YYYY-MM-DD dates so Google Sheets never shifts dates.
+let reports=get('reports'), cashCounts=get('cashCounts'), payments=get('payments');
+let names=get('boyNames',['Boy 1','Boy 2','Boy 3','Boy 4','Boy 5']);
+while(names.length<5) names.push('Boy '+(names.length+1));
+let profile=localStorage.getItem('profile')||names[0];
+let syncUrl = localStorage.getItem('tiuSyncUrl') || DEFAULT_ADMIN_SYNC_URL;
 
-const REPORTS_SHEET = "Reports";
-const PAYMENTS_SHEET = "Payments";
-const TZ = "Asia/Kolkata";
-
-function getOrCreateSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-
-  let repSheet = ss.getSheetByName(REPORTS_SHEET);
-  if (!repSheet) {
-    repSheet = ss.insertSheet(REPORTS_SHEET);
-    repSheet.appendRow([
-      "Timestamp", "Date", "BoyName", "PhoneId",
-      "Assigned", "Delivered", "Pending", "DeliveryPct",
-      "Pickups", "Packed", "TotalParcels",
-      "TotalCOD", "AccountUPI", "CodCash", "Short",
-      "Note500", "Note200", "Note100", "Note50", "Note20", "Note10", "Coins", "DenomTotal",
-      "Remarks", "RawJSON"
-    ]);
-    repSheet.setFrozenRows(1);
-  }
-
-  let paySheet = ss.getSheetByName(PAYMENTS_SHEET);
-  if (!paySheet) {
-    paySheet = ss.insertSheet(PAYMENTS_SHEET);
-    paySheet.appendRow([
-      "Timestamp", "Date", "BoyName", "PaymentMode", "Amount",
-      "ReferenceUTR", "ReceivedBy", "Remarks", "RawJSON"
-    ]);
-    paySheet.setFrozenRows(1);
-  }
-
-  return { repSheet, paySheet };
-}
-
-function normalizeDateStr(val) {
-  if (!val) return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
-  if (val instanceof Date) {
-    return Utilities.formatDate(val, TZ, "yyyy-MM-dd");
-  }
-  const s = String(val).trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-    return s.slice(0, 10);
-  }
-  if (/^\d{2}[\/\-]\d{2}[\/\-]\d{4}$/.test(s)) {
-    const p = s.split(/[\/\-]/);
-    return p[2] + "-" + p[1] + "-" + p[0];
-  }
-  const parsed = new Date(s);
-  if (!isNaN(parsed.getTime())) {
-    return Utilities.formatDate(parsed, TZ, "yyyy-MM-dd");
-  }
-  return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
-}
-
-function upsertReport(repSheet, r, fallbackDevice) {
-  const dateStr = normalizeDateStr(r.date || r.Date || r.reportDate);
-  const boyName = String(r.boy || r.boyName || r.BoyName || r.boy_name || r.name || fallbackDevice || "").trim();
-  if (!boyName) return;
-
-  const phoneId = String(r.phoneId || r.PhoneId || fallbackDevice || "");
-  const assigned = Number(r.assigned || r.Assigned || r.ofd || 0);
-  const delivered = Number(r.delivered || r.Delivered || r.del || 0);
-  const pending = r.pending !== undefined ? Number(r.pending) : Math.max(0, assigned - delivered);
-  const delPct = assigned > 0 ? Number(((delivered / assigned) * 100).toFixed(2)) : 0;
-
-  const pickups = Number(r.picked || r.pickups || r.Pickups || r.pickup || 0);
-  const packed = Number(r.packed || r.Packed || 0);
-  const totalParcels = assigned + pickups;
-
-  const totalCod = Number(r.codTotal || r.totalCod || r.TotalCOD || r.cod || 0);
-  const upi = Number(r.codUpi || r.upi || r.AccountUPI || r.account || 0);
-  const cash = Number(r.codCash || r.cash || r.CodCash || 0);
-  const shortVal = r.shortAmount !== undefined ? Number(r.shortAmount)
-                 : (r.short !== undefined ? Number(r.short) : Math.max(0, totalCod - (upi + cash)));
-
-  const d500 = Number(r.n500 || r.d500 || r.Note500 || 0);
-  const d200 = Number(r.n200 || r.d200 || r.Note200 || 0);
-  const d100 = Number(r.n100 || r.d100 || r.Note100 || 0);
-  const d50  = Number(r.n50  || r.d50  || r.Note50  || 0);
-  const d20  = Number(r.n20  || r.d20  || r.Note20  || 0);
-  const d10  = Number(r.n10  || r.d10  || r.Note10  || 0);
-  const coins = Number(r.coins || r.Coins || 0);
-  const calcDenom = d500*500 + d200*200 + d100*100 + d50*50 + d20*20 + d10*10 + coins;
-  const denomTotal = calcDenom > 0 ? calcDenom : Number(r.denominationTotal || r.denomTotal || r.DenomTotal || 0);
-  const remarks = String(r.remarks || r.Remarks || r.notes || "");
-  const nowIso = new Date().toISOString();
-
-  const rowValues = [
-    nowIso, "'" + dateStr, boyName, phoneId,
-    assigned, delivered, pending, delPct,
-    pickups, packed, totalParcels,
-    totalCod, upi, cash, shortVal,
-    d500, d200, d100, d50, d20, d10, coins, denomTotal,
-    remarks, JSON.stringify(r)
-  ];
-
-  // Deduplicate by Date + BoyName
-  const existing = repSheet.getDataRange().getValues();
-  let targetRow = -1;
-  for (let i = 1; i < existing.length; i++) {
-    const rowDate = normalizeDateStr(existing[i][1]);
-    const rowBoy = String(existing[i][2] || "").trim().toLowerCase();
-    if (rowDate === dateStr && rowBoy === boyName.toLowerCase()) {
-      targetRow = i + 1;
-      break;
+// Handle 1-click WhatsApp setup URL parameters (?sync=...&boy=...)
+(function applyQuerySetup(){
+  try{
+    const params=new URLSearchParams(window.location.search);
+    const qSync=params.get('sync');
+    const qBoy=params.get('boy');
+    if(qSync && qSync.startsWith('https://script.google.com/macros/s/')){
+      syncUrl=qSync.trim();
+      localStorage.setItem('tiuSyncUrl',syncUrl);
     }
-  }
+    if(qBoy && qBoy.trim()){
+      profile=qBoy.trim();
+      localStorage.setItem('profile',profile);
+      if(!names.includes(profile)){names[0]=profile;put('boyNames',names);}
+    }
+    if(qSync || qBoy){
+      window.history.replaceState({},document.title,window.location.pathname);
+    }
+  }catch(e){}
+})();
 
-  if (targetRow > 0) {
-    repSheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
+function options(){return names.map((n,i)=>`<option value="${i}">${escapeHtml(n||('Boy '+(i+1)))}</option>`).join('')}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function profileIndex(){let i=names.indexOf(profile);return i<0?0:i}
+
+function refreshNames(){
+  $('settingsBoy').innerHTML=options();
+  $('settingsBoy').value=String(profileIndex());
+  for(let i=0;i<5;i++){const el=$('name'+i);if(el)el.value=names[i]||'';}
+}
+
+function showTab(tabId){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
+  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===tabId));
+  if(tabId==='history') renderHistory();
+  if(tabId==='home') render();
+  window.scrollTo(0,0);
+}
+
+function loadExistingIntoForm(){
+  const d = $('date').value || today();
+  const currentBoy = $('entryBoyName').value.trim() || (profile && !profile.startsWith('Boy ') ? profile : '');
+  const existing = currentBoy
+    ? reports.find(r => r.date === d && (r.boy||'').trim().toLowerCase() === currentBoy.toLowerCase())
+    : reports.find(r => r.date === d);
+
+  if(existing){
+    $('entryBoyName').value = existing.boy || '';
+    $('assigned').value = existing.assigned ?? '';
+    $('delivered').value = existing.delivered ?? '';
+    $('picked').value = existing.picked ?? '';
+    $('packed').value = existing.packed ?? '';
+    $('codTotal').value = existing.codTotal ?? '';
+    $('codUpi').value = existing.codUpi ?? '';
+    $('codCash').value = existing.codCash ?? '';
+    $('n500').value = existing.n500 || '';
+    $('n200').value = existing.n200 || '';
+    $('n100').value = existing.n100 || '';
+    $('n50').value = existing.n50 || '';
+    $('n20').value = existing.n20 || '';
+    $('n10').value = existing.n10 || '';
+    $('coins').value = existing.coins || '';
+    $('remarks').value = existing.remarks || '';
+    calc();
+    cashCalc();
+  }
+}
+
+function init(){
+  ['date','payDate'].forEach(x=>$(x).value=today());
+  refreshNames();
+  if($('syncUrl')) $('syncUrl').value=syncUrl;
+  updateConnStatus();
+
+  if(profile && !profile.startsWith('Boy ')){
+    $('entryBoyName').value = profile;
   } else {
-    repSheet.appendRow(rowValues);
-  }
-}
-
-function insertPayment(paySheet, p, fallbackDevice) {
-  const dateStr = normalizeDateStr(p.date || p.Date);
-  const boyName = String(p.boy || p.boyName || p.BoyName || fallbackDevice || "").trim();
-  const mode = String(p.mode || p.paymentMode || p.PaymentMode || "Cash").trim();
-  const amount = Number(p.amount || p.Amount || 0);
-  const ref = String(p.ref || p.utr || p.reference || p.ReferenceUTR || "").trim();
-  const receivedBy = String(p.receivedBy || p.ReceivedBy || "").trim();
-  const remarks = String(p.remarks || p.Remarks || "").trim();
-  const nowIso = new Date().toISOString();
-
-  if (!boyName && amount === 0) return;
-
-  const existing = paySheet.getDataRange().getValues();
-  for (let i = 1; i < existing.length; i++) {
-    if (normalizeDateStr(existing[i][1]) === dateStr &&
-        String(existing[i][2]).trim().toLowerCase() === boyName.toLowerCase() &&
-        String(existing[i][3]).trim() === mode &&
-        Number(existing[i][4]) === amount &&
-        String(existing[i][5]).trim() === ref) {
-      return;
-    }
+    $('entryBoyName').value = '';
   }
 
-  paySheet.appendRow([
-    nowIso, "'" + dateStr, boyName, mode, amount, ref, receivedBy, remarks, JSON.stringify(p)
-  ]);
-}
+  loadExistingIntoForm();
+  $('date').addEventListener('change', loadExistingIntoForm);
 
-function doPost(e) {
-  try {
-    const { repSheet, paySheet } = getOrCreateSheets();
-    // Boys app sends URLSearchParams('payload', JSON.stringify(...)), while raw JSON uses postData.contents
-    let rawText = "{}";
-    if (e && e.parameter && e.parameter.payload) {
-      rawText = e.parameter.payload;
-    } else if (e && e.postData && e.postData.contents) {
-      rawText = e.postData.contents;
-    }
-
-    const payload = JSON.parse(rawText);
-    const device = String(payload.device || "");
-
-    if (Array.isArray(payload)) {
-      payload.forEach(item => upsertReport(repSheet, item, device));
-    } else {
-      if (Array.isArray(payload.reports)) {
-        payload.reports.forEach(r => upsertReport(repSheet, r, device));
-      }
-      if (Array.isArray(payload.payments)) {
-        payload.payments.forEach(p => insertPayment(paySheet, p, device));
-      }
-      if (payload.boy || payload.boyName || payload.assigned !== undefined || payload.totalCod !== undefined) {
-        upsertReport(repSheet, payload, device);
-      }
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, status: "ok" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet(e) {
-  const { repSheet, paySheet } = getOrCreateSheets();
-  const filterDate = e && e.parameter && e.parameter.date ? normalizeDateStr(e.parameter.date) : "";
-  const callback = e && e.parameter && e.parameter.callback ? String(e.parameter.callback).replace(/[^a-zA-Z0-9_]/g, "") : "";
-
-  const repRows = repSheet.getDataRange().getValues();
-  const reports = [];
-  for (let i = 1; i < repRows.length; i++) {
-    const r = repRows[i];
-    const d = normalizeDateStr(r[1]);
-    if (filterDate && d !== filterDate) continue;
-    reports.push({
-      timestamp: String(r[0] || ""),
-      date: d,
-      boy: String(r[2] || ""),
-      boyName: String(r[2] || ""),
-      phoneId: String(r[3] || ""),
-      assigned: Number(r[4] || 0),
-      delivered: Number(r[5] || 0),
-      pending: Number(r[6] || 0),
-      percentage: Number(r[7] || 0),
-      deliveryPct: Number(r[7] || 0),
-      picked: Number(r[8] || 0),
-      pickups: Number(r[8] || 0),
-      packed: Number(r[9] || 0),
-      totalParcels: Number(r[10] || 0),
-      codTotal: Number(r[11] || 0),
-      totalCod: Number(r[11] || 0),
-      codUpi: Number(r[12] || 0),
-      upi: Number(r[12] || 0),
-      codCash: Number(r[13] || 0),
-      cash: Number(r[13] || 0),
-      shortAmount: Number(r[14] || 0),
-      short: Number(r[14] || 0),
-      n500: Number(r[15] || 0),
-      d500: Number(r[15] || 0),
-      n200: Number(r[16] || 0),
-      d200: Number(r[16] || 0),
-      n100: Number(r[17] || 0),
-      d100: Number(r[17] || 0),
-      n50: Number(r[18] || 0),
-      d50: Number(r[18] || 0),
-      n20: Number(r[19] || 0),
-      d20: Number(r[19] || 0),
-      n10: Number(r[20] || 0),
-      d10: Number(r[20] || 0),
-      coins: Number(r[21] || 0),
-      denominationTotal: Number(r[22] || 0),
-      denomTotal: Number(r[22] || 0),
-      remarks: String(r[23] || "")
-    });
-  }
-
-  const payRows = paySheet.getDataRange().getValues();
-  const payments = [];
-  for (let i = 1; i < payRows.length; i++) {
-    const p = payRows[i];
-    const d = normalizeDateStr(p[1]);
-    if (filterDate && d !== filterDate) continue;
-    payments.push({
-      timestamp: String(p[0] || ""),
-      date: d,
-      boy: String(p[2] || ""),
-      boyName: String(p[2] || ""),
-      mode: String(p[3] || "Cash"),
-      paymentMode: String(p[3] || "Cash"),
-      amount: Number(p[4] || 0),
-      ref: String(p[5] || ""),
-      referenceUtr: String(p[5] || ""),
-      receivedBy: String(p[6] || ""),
-      remarks: String(p[7] || "")
-    });
-  }
-
-  const outJson = JSON.stringify({
-    ok: true,
-    status: "ok",
-    reports: reports,
-    payments: payments
+  ['assigned','delivered','packed','codTotal','codUpi','codCash'].forEach(x=>{
+    const el=$(x); if(el) el.addEventListener('input',()=>{calc();cashCalc();});
+  });
+  ['n500','n200','n100','n50','n20','n10','coins'].forEach(x=>{
+    const el=$(x); if(el) el.addEventListener('input',cashCalc);
   });
 
-  if (callback) {
-    return ContentService.createTextOutput(callback + "(" + outJson + ")")
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  render();
+  if(navigator.onLine && syncUrl) flushPendingSync();
+}
+
+function calc(){
+  let a=+$('assigned').value,d=+$('delivered').value,p=+$('packed').value;
+  let total=+$('codTotal').value,account=+$('codUpi').value,cash=+$('codCash').value;
+  let pct=a?(d/a*100):0,short=account+cash-total;
+  $('totalDone').textContent=( $('delivered').value.trim() || $('packed').value.trim() ) ? String(d+p) : '—';
+  $('deliveryPercent').textContent=$('assigned').value.trim() ? pct.toFixed(2)+'%' : '—';
+  const pctBox=$('deliveryPercent');
+  pctBox.classList.remove('metric-low','metric-mid','metric-good');
+  if(pct<76)pctBox.classList.add('metric-low');
+  else if(pct<85)pctBox.classList.add('metric-mid');
+  else pctBox.classList.add('metric-good');
+  pctBox.title=pct>=85?'Good performance':(pct<76?'Improve performance':'Keep improving');
+  $('shortAmount').textContent=(['codUpi','codCash','codTotal'].some(id=>$(id).value.trim())) ? money(short) : '—';
+  $('shortAmount').classList.remove('short-alert','short-ok');
+  if(short>1)$('shortAmount').classList.add('short-alert');
+  else $('shortAmount').classList.add('short-ok');
+  $('calc').textContent=`Pending deliveries: ${a-d} · Performance: ${pct>=85?'GOOD PERFORMANCE':(pct<76?'IMPROVE PERFORMANCE':'KEEP IMPROVING')}`;
+}
+
+function cashTotal(){return +$('n500').value*500 + +$('n200').value*200 + +$('n100').value*100 + +$('n50').value*50 + +$('n20').value*20 + +$('n10').value*10 + +$('coins').value;}
+
+function cashCalc(){
+  let total=cashTotal(),cash=+$('codCash').value;
+  $('cashTotalDisplay').textContent=(['n500','n200','n100','n50','n20','n10','coins'].some(id=>$(id).value.trim())) ? money(total) : '—';
+  $('cashBeside').textContent=`TOTAL: ${(['n500','n200','n100','n50','n20','n10','coins'].some(id=>$(id).value.trim())) ? money(total) : '—'}`;
+  $('cashCalc').textContent=`TOTAL ${(['n500','n200','n100','n50','n20','n10','coins'].some(id=>$(id).value.trim())) ? money(total) : '—'} · Difference from COD cash: ${(['codCash','n500','n200','n100','n50','n20','n10','coins'].some(id=>$(id).value.trim())) ? money(total-cash) : '—'}`;
+}
+
+function showFeedback(msg, type='ok'){
+  const el=$('uploadFeedback');
+  el.textContent=msg;
+  el.className='status-banner '+(type==='ok'?'status-ok':(type==='warn'?'status-warn':'status-err'));
+  el.classList.remove('hidden');
+}
+
+async function uploadAndShareReport(){
+  let a=+$('assigned').value, d=+$('delivered').value, p=+$('packed').value;
+  let total=+$('codTotal').value, upi=+$('codUpi').value, cash=+$('codCash').value;
+  let dateVal=$('date').value;
+  let boyName=$('entryBoyName').value.trim();
+
+  if(!dateVal){alert('Choose a report date');return;}
+  if(!boyName){alert('Enter delivery boy name first');$('entryBoyName').focus();return;}
+  if(!$('assigned').value.trim()){alert('Enter Assigned count');$('assigned').focus();return;}
+  if(d>a){alert('Delivered cannot be greater than assigned.');return;}
+
+  profile = boyName;
+  localStorage.setItem('profile', profile);
+  if(!names.includes(boyName)){names[0]=boyName;put('boyNames',names);refreshNames();}
+
+  let r = {
+    date: dateVal,
+    boy: boyName,
+    hub: 'TIU DC',
+    assigned: a,
+    delivered: d,
+    percentage: a ? Number((d/a*100).toFixed(2)) : 0,
+    picked: +$('picked').value,
+    packed: p,
+    totalDeliveredPacked: d + p,
+    codTotal: total,
+    codUpi: upi,
+    codCash: cash,
+    shortAmount: upi + cash - total,
+    denominationTotal: cashTotal(),
+    n500: +$('n500').value,
+    n200: +$('n200').value,
+    n100: +$('n100').value,
+    n50: +$('n50').value,
+    n20: +$('n20').value,
+    n10: +$('n10').value,
+    coins: +$('coins').value,
+    remarks: $('remarks').value,
+    uploadedAt: new Date().toISOString(),
+    synced: false
+  };
+
+  reports = reports.filter(x => !(x.date === dateVal && (x.boy||'').trim().toLowerCase() === boyName.toLowerCase()));
+  reports.push(r);
+  put('reports', reports);
+
+  render();
+  renderHistory();
+
+  const btn = $('mainUploadShareBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Uploading to Admin & Opening Share…'; }
+
+  try{
+    await pushToAdminCloud(r);
+    await shareCurrentImageOnly();
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = 'Upload to Admin & Share (WhatsApp)'; }
   }
-  return ContentService.createTextOutput(outJson)
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-        </div>
-      </div>
-    </div>
-  </div>
+}
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: BOY REPORT FULL DETAIL DRAWER / MODAL                        -->
-  <!-- ===================================================================== -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
-        <div>
-          <h3 id="detail-boy-name" class="text-base font-bold">Boy Report Details</h3>
-          <p id="detail-date-sub" class="text-xs text-slate-400">Date &amp; Sync Timestamp</p>
-        </div>
-        <button onclick="closeModal('detail-modal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="detail-modal-body" class="p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
-        <!-- Populated dynamically when clicking any boy's row -->
-      </div>
-    </div>
-  </div>
+async function pushToAdminCloud(targetReport){
+  if(!syncUrl){
+    showFeedback('✓ Saved on phone (replaced older entry). Open Admin link once to sync online.', 'warn');
+    return;
+  }
+  try{
+    const body = new URLSearchParams();
+    body.set('payload', JSON.stringify({
+      action: 'upsertReport',
+      replaceExisting: true,
+      device: profile,
+      report: targetReport,
+      reports: reports,
+      cashCounts: cashCounts,
+      payments: payments
+    }));
+    await fetch(syncUrl, {method:'POST', mode:'no-cors', body});
+    if(targetReport){
+      targetReport.synced = true;
+      put('reports', reports);
+    }
+    const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    localStorage.setItem('tiuLastSyncTime', timeStr);
+    updateConnStatus();
+    renderHistory();
+    showFeedback('✓ Uploaded to Admin Dashboard (Previous entry replaced) · Opening Share…', 'ok');
+  }catch(e){
+    showFeedback('✓ Saved on phone. Will auto-replace on Admin Dashboard when internet returns.', 'warn');
+  }
+}
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: DELIVERY BOY ROSTER MANAGER (FOR PENDING TRACKING)           -->
-  <!-- ===================================================================== -->
-  <div id="roster-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">Manage Delivery Boy Roster</h3>
-          <p class="text-xs text-slate-400">Add your team's names to track daily pending EOD submissions</p>
-        </div>
-        <button onclick="closeModal('roster-modal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-6 space-y-4 text-xs">
-        <div class="flex gap-2">
-          <input type="text" id="new-roster-boy" placeholder="Enter boy's exact name (e.g., Rajesh)"
-                 class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          <button onclick="addRosterBoy()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer">
-            Add
-          </button>
-        </div>
-        <div id="roster-edit-list" class="space-y-1.5 max-h-60 overflow-y-auto">
-          <!-- Roster items injected by JS -->
-        </div>
-        <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
-          <button onclick="syncRosterFromHistory()" class="text-sky-600 font-bold hover:underline cursor-pointer">
-            Auto-Import Names from Reports
-          </button>
-          <button onclick="closeModal('roster-modal')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer">
-            Done
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+async function flushPendingSync(){
+  if(!syncUrl) return;
+  const unsynced = reports.some(r => !r.synced);
+  if(!unsynced && !payments.length) return;
+  try{
+    const body = new URLSearchParams();
+    body.set('payload', JSON.stringify({action:'upsertReport', replaceExisting:true, device: profile, reports, cashCounts, payments}));
+    await fetch(syncUrl, {method:'POST', mode:'no-cors', body});
+    reports.forEach(r => r.synced = true);
+    put('reports', reports);
+    const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    localStorage.setItem('tiuLastSyncTime', timeStr);
+    updateConnStatus();
+  }catch(e){}
+}
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: OFFLINE MULTI-FILE IMPORT (BACKUP FALLBACK)                  -->
-  <!-- ===================================================================== -->
-  <div id="offline-import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">Offline Multi-File CSV / JSON Import</h3>
-          <p class="text-xs text-slate-400">Fallback option if a boy's phone had no internet and sent a file</p>
-        </div>
-        <button onclick="closeModal('offline-import-modal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-6 space-y-4 text-xs">
-        <div class="border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/50 rounded-2xl p-6 text-center cursor-pointer"
-             onclick="document.getElementById('multi-file-input').click()">
-          <input type="file" id="multi-file-input" multiple accept=".csv,.json,.txt" class="hidden" onchange="handleMultiFileUpload(event)" />
-          <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-600 mb-2"></i>
-          <p class="text-sm font-bold text-slate-800">Select Multiple CSV / JSON Files</p>
-          <p class="text-slate-500 mt-1">Automatically parses and merges all selected boy files</p>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Or Paste CSV / JSON Text</label>
-          <textarea id="paste-import-area" rows="4" class="w-full p-3 rounded-xl border border-slate-300 font-mono"></textarea>
-          <button onclick="handlePasteImport()" class="mt-2 px-4 py-2 rounded-xl bg-sky-600 text-white font-bold cursor-pointer">
-            Parse &amp; Merge
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+function savePayment(){
+  let p={date:$('payDate').value,boy:profile,mode:$('payMode').value,amount:+$('payAmount').value,ref:$('payRef').value,receivedBy:$('receivedBy').value,remarks:$('payRemarks').value};
+  if(!p.amount){alert('Enter payment amount');return;}
+  payments.push(p);
+  put('payments',payments);
+  $('payAmount').value='';$('payRef').value='';$('payRemarks').value='';
+  renderHistory();
+  if(syncUrl){
+    const body=new URLSearchParams();
+    body.set('payload',JSON.stringify({device:profile,reports,cashCounts,payments}));
+    fetch(syncUrl,{method:'POST',mode:'no-cors',body}).catch(()=>{});
+  }
+  alert('Payment saved & uploaded to Admin Dashboard.');
+}
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 5: MANUAL ADD / EDIT BOY EOD REPORT                             -->
-  <!-- ===================================================================== -->
-  <div id="entry-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
-        <div>
-          <h3 id="entry-modal-title" class="text-base font-bold">Add / Edit Delivery Boy EOD Report</h3>
-          <p class="text-xs text-slate-400">Manual override or office-side EOD entry</p>
-        </div>
-        <button onclick="closeModal('entry-modal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+function render(){
+  let day=today();
+  let r=reports.filter(x=>x.date===day && (x.boy||'').trim().toLowerCase()===(profile||'').trim().toLowerCase());
+  if(!r.length) r=reports.filter(x=>x.date===day);
+  let sum=k=>r.reduce((s,x)=>s+(+x[k]||0),0);
+  let a=sum('assigned'),d=sum('delivered'),c=sum('codCash'),u=sum('codUpi');
+  $('mAssigned').textContent=a;
+  $('mDelivered').textContent=d;
+  $('mPercent').textContent=(a?d/a*100:0).toFixed(1)+'%';
+  $('mPending').textContent=a-d;
+  $('mCash').textContent=money(c);
+  $('mUpi').textContent=money(u);
+  $('todaySummary').textContent=r.length
+    ? `${r[r.length-1].boy} · Assigned: ${a} | Delivered: ${d} | Pickups: ${sum('picked')} | Total COD: ${money(sum('codTotal'))}`
+    : 'No report saved for today.';
+  const badge=$('homeConnBadge');
+  if(badge){
+    badge.innerHTML = syncUrl
+      ? `<span class="pill" style="background:#e8f5ec;color:#12683b">✓ Connected to Office Admin</span>`
+      : `<span class="pill" style="background:#fff6d9;color:#805d00">Offline Mode (Open Admin link once)</span>`;
+  }
+  refreshNames();
+}
 
-      <form id="entry-form" onsubmit="saveManualEntry(event)" class="p-6 overflow-y-auto space-y-4 flex-1 text-xs">
-        <input type="hidden" id="edit-record-id" />
+function renderHistory(){
+  let h='';
+  reports.slice().reverse().forEach(r=>{
+    const syncTag = r.synced ? ' · ✓ Admin Synced' : (syncUrl ? ' · ⏳ Pending Sync' : '');
+    h+=`<div class="record"><strong>${escapeHtml(r.date)} · ${escapeHtml(r.boy)}</strong><span class="muted">Assigned ${r.assigned} | Delivered ${r.delivered} | Pickups ${r.picked||0} | Packed ${r.packed||0} | Total done ${r.totalDeliveredPacked??((r.delivered||0)+(r.packed||0))} | COD ${money(r.codTotal)} · Cash ${money(r.codCash)} · UPI ${money(r.codUpi)}${syncTag}</span></div>`;
+  });
+  payments.slice().reverse().forEach(p=>h+=`<div class="record"><strong>${escapeHtml(p.date)} · ${escapeHtml(p.boy)} · ${escapeHtml(p.mode)}</strong><span class="muted">${money(p.amount)} · ${escapeHtml(p.ref||'No reference')} · ${escapeHtml(p.receivedBy||'')}</span></div>`);
+  $('records').innerHTML=h||'<span class="muted">No history saved yet.</span>';
+}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Report Date *</label>
-            <input type="date" id="form-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Delivery Boy Name *</label>
-            <input type="text" id="form-boy" required placeholder="e.g., Burugupalli Hari Manikanta" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
-        </div>
+function saveNames(){
+  names=Array.from({length:5},(_,i)=>$('name'+i).value.trim()||('Boy '+(i+1)));
+  put('boyNames',names);
+  let old=profileIndex();profile=names[old];localStorage.setItem('profile',profile);
+  refreshNames();alert('Delivery boy names saved on this phone.');render();
+}
 
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Shipment Performance</div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Assigned *</label>
-              <input type="number" id="form-assigned" min="0" value="0" required oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Delivered *</label>
-              <input type="number" id="form-delivered" min="0" value="0" required oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white text-[#059669]" />
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Pending</label>
-              <input type="number" id="form-pending" readonly
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-200 font-bold num-tabular bg-slate-100 text-[#D97706]" />
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Pickups</label>
-              <input type="number" id="form-pickups" min="0" value="0" oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white text-indigo-700" />
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Packed</label>
-              <input type="number" id="form-packed" min="0" value="0" oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white" />
-            </div>
-          </div>
-          <div class="text-[11px] text-slate-500 flex justify-between">
-            <span>Calculated Strike Rate (Excl. Pickups): <strong id="form-rate-preview" class="text-slate-900">0.0%</strong></span>
-            <span>Target: &ge; 89.0%</span>
-          </div>
-        </div>
+function setProfile(){
+  let i=+$('settingsBoy').value;profile=names[i]||names[0];localStorage.setItem('profile',profile);
+  if(!profile.startsWith('Boy ')) $('entryBoyName').value=profile;
+  refreshNames();render();loadExistingIntoForm();alert('Phone assignment saved.');
+}
 
-        <div class="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200/80 space-y-3">
-          <div class="font-bold text-emerald-950 uppercase tracking-wider text-[11px]">COD Collection &amp; Settlement (₹)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div>
-              <label class="block text-slate-700 font-semibold mb-1">Total COD (₹) *</label>
-              <input type="number" id="form-total-cod" min="0" step="1" value="0" required oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-slate-700 font-semibold mb-1">Account / UPI (₹)</label>
-              <input type="number" id="form-upi" min="0" step="1" value="0" oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white text-sky-700" />
-            </div>
-            <div>
-              <label class="block text-slate-700 font-semibold mb-1">Cash Collected (₹)</label>
-              <input type="number" id="form-cash" min="0" step="1" value="0" oninput="recalcEntryModal()"
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold num-tabular bg-white text-[#059669]" />
-            </div>
-            <div>
-              <label class="block text-slate-700 font-semibold mb-1">Shortage (₹)</label>
-              <input type="number" id="form-short" readonly
-                     class="w-full px-2.5 py-2 rounded-lg border border-slate-200 font-bold num-tabular bg-slate-100 text-[#DC2626]" />
-            </div>
-          </div>
-        </div>
+function csvCell(x){return '"'+String(x??'').replaceAll('"','""')+'"'}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportCSV(){
+  let rows=[['Type','Date','Boy','Assigned','Delivered','Picked up','Packed','COD total','COD cash','COD UPI','Remarks','Denomination total','Difference','Payment mode','Amount','Reference','Received by']];
+  reports.forEach(r=>rows.push(['Daily',r.date,r.boy,r.assigned,r.delivered,r.picked,r.packed,r.codTotal,r.codCash,r.codUpi,r.remarks,r.denominationTotal??'',r.shortAmount??'']));
+  payments.forEach(p=>rows.push(['Payment',p.date,p.boy,'','','','','','','','', '', '',p.mode,p.amount,p.ref,p.receivedBy]));
+  download('delivery-office-'+profile.replace(/[^a-z0-9]/gi,'_')+'-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8');
+}
+function exportBackup(){download('delivery-backup-'+profile.replace(/[^a-z0-9]/gi,'_')+'.json',JSON.stringify({profile,names,reports,cashCounts,payments},null,2),'application/json')}
+function restoreBackup(){
+  let f=$('restoreFile').files[0];if(!f){alert('Choose a backup JSON file');return}
+  let rd=new FileReader();
+  rd.onload=()=>{try{let b=JSON.parse(rd.result);reports=b.reports||[];cashCounts=b.cashCounts||[];payments=b.payments||[];names=b.names||names;profile=b.profile||profile;put('reports',reports);put('cashCounts',cashCounts);put('payments',payments);put('boyNames',names);localStorage.setItem('profile',profile);refreshNames();loadExistingIntoForm();render();renderHistory();alert('Backup restored.')}catch(e){alert('Invalid backup file.')}};
+  rd.readAsText(f);
+}
 
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Cash Denomination Notes</span>
-            <span class="text-[11px] font-bold text-[#059669]">Denom Total: <span id="form-denom-total" class="num-tabular">₹0</span></span>
-          </div>
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">₹500</label>
-              <input type="number" id="d-500" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">₹200</label>
-              <input type="number" id="d-200" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">₹100</label>
-              <input type="number" id="d-100" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">₹50</label>
-              <input type="number" id="d-50" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">₹20</label>
-              <input type="number" id="d-20" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">₹10</label>
-              <input type="number" id="d-10" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-            <div>
-              <label class="block text-center text-slate-500 font-semibold mb-1">Coins ₹</label>
-              <input type="number" id="d-coins" min="0" value="0" oninput="recalcEntryModal()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold num-tabular bg-white" />
-            </div>
-          </div>
-        </div>
+function shareCurrentImageOnly(){
+  return new Promise(resolve=>{
+    const a=+$('assigned').value,d=+$('delivered').value,p=+$('packed').value;
+    const pct=a?d/a*100:0, account=+$('codUpi').value, cash=+$('codCash').value, cod=+$('codTotal').value;
+    const short=account+cash-cod, den=cashTotal();
+    const good=pct>=85, low=pct<76;
+    const perfText=good?'GOOD PERFORMANCE':(low?'IMPROVE PERFORMANCE':'KEEP IMPROVING');
+    const perfColor=good?'#16834a':(low?'#c62828':'#d5a20b');
+    const vals={
+      date:$('date').value||'',name:$('entryBoyName').value.trim()||'—',
+      assigned:$('assigned').value||'0',delivered:$('delivered').value||'0',percent:pct.toFixed(2)+'%',
+      pickups:$('picked').value||'0',packed:$('packed').value||'0',totalDone:$('totalDone').textContent,
+      cod:money(cod),account:money(account),cash:money(cash),short:money(short),
+      den:money(den),remarks:$('remarks').value||'—'
+    };
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const W=1080,H=1780;canvas.width=W;canvas.height=H;
+    ctx.fillStyle='#f2f4f6';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#20252b';ctx.fillRect(0,0,W,150);
+    ctx.fillStyle='#f47b20';ctx.fillRect(0,145,W,9);
+    ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.fillText('TIU DC',58,70);
+    ctx.font='bold 34px Arial';ctx.fillText('DAILY EOD REPORT',58,119);
+    ctx.textAlign='right';ctx.font='bold 28px Arial';ctx.fillText(vals.date,1020,119);ctx.textAlign='left';
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Remarks / Pending Reason</label>
-          <input type="text" id="form-remarks" placeholder="e.g., 2 customer rescheduled, ₹500 UPI pending confirmation"
-                 class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('entry-modal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
-            Cancel
-          </button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm cursor-pointer">
-            Save Boy Report
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT LOGIC: LIVE SYNC, ROSTER TRACKER, RECONCILIATION & TABS    -->
-  <!-- ===================================================================== -->
-  <script>
-    const STORAGE_KEY = 'tiu_dc_live_reports_v2';
-    const PAYMENTS_KEY = 'tiu_dc_live_payments_v2';
-    const META_STORAGE_KEY = 'tiu_dc_admin_office_meta_v2';
-    const ROSTER_STORAGE_KEY = 'tiu_dc_boy_roster_v2';
-    const GSHEET_URL_KEY = 'tiu_dc_live_gsheet_url';
-
-    let reportsDB = [];
-    let paymentsDB = [];
-    let officeMetaDB = {};
-    let rosterList = [];
-    let autoRefreshTimer = null;
-
-    // Date Helpers
-    function getDateOffsetStr(daysOffset = 0) {
-      const now = new Date();
-      now.setDate(now.getDate() + daysOffset);
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - offset * 60 * 1000);
-      return local.toISOString().split('T')[0];
+    function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+    function text(str,x,y,size,color='#20252b',weight='bold'){ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial`;ctx.fillText(String(str),x,y);}
+    function metric(x,y,w,h,label,value,accent='#f47b20',fill='#fff'){
+      roundRect(x,y,w,h,18,fill,'#d8dee5');ctx.fillStyle=accent;ctx.fillRect(x,y,9,h);
+      text(label,x+28,y+43,24,'#5b6570','bold');text(value,x+28,y+103,45,'#20252b','bold');
     }
 
-    function getTodayStr() {
-      return getDateOffsetStr(0);
-    }
+    roundRect(42,180,996,94,16,'#fff','#d8dee5');
+    text('DELIVERY BOY',68,220,21,'#66717c');text(vals.name,68,253,31);
 
-    function formatINR(num) {
-      const val = Number(num) || 0;
-      const sign = val < 0 ? '-' : '';
-      return sign + '₹' + Math.abs(Math.round(val)).toLocaleString('en-IN');
-    }
+    const mw=320,mh=135,xs=[42,380,718],ys=[300,453];
+    metric(xs[0],ys[0],mw,mh,'ASSIGNED',vals.assigned,'#f47b20');
+    metric(xs[1],ys[0],mw,mh,'DELIVERED',vals.delivered,'#f47b20');
+    metric(xs[2],ys[0],mw,mh,'DELIVERY %',vals.percent,perfColor);
+    metric(xs[0],ys[1],mw,mh,'PICKUPS',vals.pickups,'#17617d');
+    metric(xs[1],ys[1],mw,mh,'PACKED',vals.packed,'#17617d');
+    metric(xs[2],ys[1],mw,mh,'TOTAL',vals.totalDone,'#17617d');
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    roundRect(42,612,996,210,18,'#fff','#d8dee5');
+    text('DELIVERY PERFORMANCE',72,660,25,'#5b6570');
+    text(perfText,72,714,40,perfColor);
+    const bx=72,by=755,bw=920,bh=24;
+    roundRect(bx,by,bw,bh,12,'#e7ebef');
+    ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.clip();
+    ctx.fillStyle=perfColor;ctx.fillRect(bx,by,bw*Math.max(0,Math.min(100,pct))/100,bh);ctx.restore();
+    text('0%',72,804,18,'#66717c','normal');ctx.textAlign='center';text('75%',bx+bw*.75,804,18,'#66717c','normal');ctx.textAlign='right';text('100%',992,804,18,'#66717c','normal');ctx.textAlign='left';
 
-    // Toast Notification
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        success: 'bg-slate-900 text-white border-emerald-500',
-        error: 'bg-rose-950 text-white border-rose-500',
-        info: 'bg-slate-900 text-white border-sky-500'
-      };
-      const icons = {
-        success: 'fa-circle-check text-emerald-400',
-        error: 'fa-circle-exclamation text-rose-400',
-        info: 'fa-circle-info text-sky-400'
-      };
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span class="flex-1">${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(12px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
-    }
+    roundRect(42,850,996,265,18,'#fff','#d8dee5');
+    text('COD RECONCILIATION',72,900,27,'#20252b');
+    metric(65,925,290,115,'COD',vals.cod,'#17617d');
+    metric(395,925,290,115,'ACCOUNT',vals.account,'#17617d');
+    metric(725,925,290,115,'COD CASH',vals.cash,'#17617d');
 
-    // Normalize Report Record from Google Sheets / Phone App / CSV
-    function normalizeDateVal(rawDate) {
-      if (!rawDate) return getTodayStr();
-      const s = String(rawDate).trim().replace(/^'/, '');
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      if (/^\d{2}[\/\-]\d{2}[\/\-]\d{4}$/.test(s)) {
-        const parts = s.split(/[\/\-]/);
-        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    const alertFlag=short>1;
+    roundRect(42,1140,996,142,18,alertFlag?'#ffebeb':'#e8f5ec',alertFlag?'#c62828':'#16834a');
+    text('SHORT',72,1188,24,alertFlag?'#9f1d1d':'#12683b');
+    text(vals.short,72,1248,48,alertFlag?'#c62828':'#16834a');
+    if(alertFlag){ctx.textAlign='right';text('CHECK / SHORT COLLECTION',1005,1242,23,'#c62828');ctx.textAlign='left';}
+
+    roundRect(42,1310,996,225,18,'#fff','#d8dee5');
+    text('CASH DENOMINATION',72,1360,27,'#20252b');
+    const denItems=[['₹500',$('n500').value||'0'],['₹200',$('n200').value||'0'],['₹100',$('n100').value||'0'],['₹50',$('n50').value||'0'],['₹20',$('n20').value||'0'],['₹10',$('n10').value||'0'],['COINS',money($('coins').value)]];
+    denItems.forEach((it,i)=>{let col=i%4,row=Math.floor(i/4),x=72+col*235,y=1415+row*52;text(it[0],x,y,20,'#66717c');text(it[1],x+88,y,22,'#20252b');});
+    ctx.fillStyle='#f47b20';ctx.fillRect(72,1495,936,3);
+    text('TOTAL',72,1525,22,'#5b6570');ctx.textAlign='right';text(vals.den,1008,1525,30,'#20252b');ctx.textAlign='left';
+
+    roundRect(42,1560,996,125,18,'#fff','#d8dee5');
+    text('REMARKS',72,1605,21,'#66717c');
+    ctx.fillStyle='#20252b';ctx.font='24px Arial';
+    const remark=vals.remarks.length>78?vals.remarks.slice(0,75)+'…':vals.remarks;
+    ctx.fillText(remark,72,1650);
+    ctx.fillStyle='#20252b';ctx.fillRect(42,1710,996,3);
+    text('TIU DC  •  DAILY DELIVERY & COD REPORT',58,1750,20,'#66717c','normal');
+
+    canvas.toBlob(async blob=>{
+      if(!blob){alert('Report uploaded, but image could not be generated.');resolve();return;}
+      const file=new File([blob],'TIU-DC-EOD-'+vals.date+'-'+vals.name.replace(/[^a-z0-9]/gi,'_')+'.png',{type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{
+          await navigator.share({files:[file],title:'TIU DC EOD Report - '+vals.name});
+        }catch(e){}
+      }else{
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download=file.name;a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1500);
+        alert('Report uploaded! Report image downloaded so you can share it on WhatsApp.');
       }
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        const offset = d.getTimezoneOffset();
-        const local = new Date(d.getTime() - offset * 60 * 1000);
-        return local.toISOString().split('T')[0];
-      }
-      return getTodayStr();
-    }
-
-    function normalizeRecord(raw) {
-      const pick = (...keys) => {
-        for (const k of keys) {
-          if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') {
-            return raw[k];
-          }
-        }
-        return undefined;
-      };
-
-      const dateVal = normalizeDateVal(pick('date', 'Date', 'reportDate', 'Report Date'));
-      const boyName = String(pick('boyName', 'BoyName', 'boy', 'boy_name', 'Delivery Boy', 'DeliveryBoy', 'name', 'Name') || 'Unknown Boy').trim();
-      const phoneId = String(pick('phoneId', 'PhoneId', 'deviceId', 'device') || '').trim();
-      const timestamp = String(pick('timestamp', 'Timestamp', 'updatedAt') || '').trim();
-
-      const assigned = Math.max(0, Number(pick('assigned', 'Assigned', 'ofd', 'OFD') || 0));
-      const delivered = Math.max(0, Number(pick('delivered', 'Delivered', 'del', 'DEL') || 0));
-      const rawPending = pick('pending', 'Pending', 'pend', 'undelivered');
-      const pending = rawPending !== undefined ? Math.max(0, Number(rawPending)) : Math.max(0, assigned - delivered);
-
-      const pickups = Math.max(0, Number(pick('pickups', 'Pickups', 'picked', 'pickup', 'Pickup') || 0));
-      const packed = Math.max(0, Number(pick('packed', 'Packed', 'pack') || 0));
-
-      const totalCod = Math.max(0, Number(pick('totalCod', 'TotalCOD', 'codTotal', 'Total COD', 'cod', 'COD') || 0));
-      const upi = Math.max(0, Number(pick('upi', 'AccountUPI', 'codUpi', 'UPI', 'account', 'Account', 'Account/UPI') || 0));
-      const cash = Math.max(0, Number(pick('cash', 'CodCash', 'codCash', 'Cash', 'cashCollected', 'Cash Collected') || 0));
-
-      const rawShort = pick('short', 'Short', 'shortAmount', 'shortage', 'Shortage');
-      const shortVal = rawShort !== undefined ? Number(rawShort) : Math.max(0, totalCod - (upi + cash));
-
-      const d500 = Math.max(0, Number(pick('d500', 'Note500', 'n500', 'D500', '500') || 0));
-      const d200 = Math.max(0, Number(pick('d200', 'Note200', 'n200', 'D200', '200') || 0));
-      const d100 = Math.max(0, Number(pick('d100', 'Note100', 'n100', 'D100', '100') || 0));
-      const d50  = Math.max(0, Number(pick('d50',  'Note50',  'n50',  'D50',  '50')  || 0));
-      const d20  = Math.max(0, Number(pick('d20',  'Note20',  'n20',  'D20',  '20')  || 0));
-      const d10  = Math.max(0, Number(pick('d10',  'Note10',  'n10',  'D10',  '10')  || 0));
-      const coins = Math.max(0, Number(pick('coins', 'Coins', 'coin') || 0));
-
-      const calcDenom = (d500 * 500) + (d200 * 200) + (d100 * 100) + (d50 * 50) + (d20 * 20) + (d10 * 10) + coins;
-      const rawDenom = pick('denomTotal', 'DenomTotal', 'denominationTotal', 'Denom Total');
-      const denomTotal = calcDenom > 0 ? calcDenom : Number(rawDenom || 0);
-
-      const remarks = String(pick('remarks', 'Remarks', 'note', 'notes') || '').trim();
-      const id = `${dateVal}__${boyName.toLowerCase().replace(/\s+/g, '_')}`;
-
-      return {
-        id, date: dateVal, boyName, phoneId, timestamp,
-        assigned, delivered, pending, pickups, packed,
-        totalCod, upi, cash, short: shortVal,
-        d500, d200, d100, d50, d20, d10, coins, denomTotal, remarks
-      };
-    }
-
-    // Normalize Payment Entry
-    function normalizePayment(raw) {
-      const dateVal = normalizeDateVal(raw.date || raw.Date);
-      const boyName = String(raw.boyName || raw.BoyName || raw.boy || raw.name || 'Unknown Boy').trim();
-      const paymentMode = String(raw.paymentMode || raw.PaymentMode || raw.mode || 'Cash').trim();
-      const amount = Math.max(0, Number(raw.amount || raw.Amount || 0));
-      const referenceUtr = String(raw.referenceUtr || raw.ReferenceUTR || raw.ref || raw.utr || '').trim();
-      const receivedBy = String(raw.receivedBy || raw.ReceivedBy || '').trim();
-      const remarks = String(raw.remarks || raw.Remarks || '').trim();
-      const timestamp = String(raw.timestamp || raw.Timestamp || '').trim();
-      const id = `${dateVal}__${boyName.toLowerCase()}__${paymentMode}__${amount}__${referenceUtr}`;
-
-      return { id, date: dateVal, boyName, paymentMode, amount, referenceUtr, receivedBy, remarks, timestamp };
-    }
-
-    // Merge Reports & Payments into Local State
-    function mergeAllData(incomingReports = [], incomingPayments = [], replaceFromCloud = false) {
-      if (replaceFromCloud && incomingReports.length > 0) {
-        // Cloud is source of truth when full fetch succeeds
-        const map = new Map();
-        reportsDB.forEach(r => map.set(r.id, r));
-        incomingReports.forEach(raw => {
-          const rec = normalizeRecord(raw);
-          if (rec.boyName && rec.boyName !== 'Unknown Boy') map.set(rec.id, rec);
-        });
-        reportsDB = Array.from(map.values());
-      } else {
-        incomingReports.forEach(raw => {
-          const rec = normalizeRecord(raw);
-          if (!rec.boyName || rec.boyName === 'Unknown Boy') return;
-          const idx = reportsDB.findIndex(r => r.id === rec.id);
-          if (idx >= 0) reportsDB[idx] = rec;
-          else reportsDB.push(rec);
-        });
-      }
-
-      incomingPayments.forEach(raw => {
-        const pay = normalizePayment(raw);
-        if (!pay.boyName && pay.amount === 0) return;
-        const idx = paymentsDB.findIndex(p => p.id === pay.id);
-        if (idx >= 0) paymentsDB[idx] = pay;
-        else paymentsDB.push(pay);
-      });
-
-      // Auto-expand roster with any new boy names discovered
-      const existingLower = new Set(rosterList.map(n => n.toLowerCase()));
-      reportsDB.forEach(r => {
-        if (r.boyName && !existingLower.has(r.boyName.toLowerCase())) {
-          rosterList.push(r.boyName);
-          existingLower.add(r.boyName.toLowerCase());
-        }
-      });
-
-      saveDB();
-      populateBoyFilterDropdown();
-      renderDashboard();
-    }
-
-    // Load & Save LocalStorage
-    function loadDB() {
-      try {
-        reportsDB = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        paymentsDB = JSON.parse(localStorage.getItem(PAYMENTS_KEY) || '[]');
-        officeMetaDB = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || '{}');
-        rosterList = JSON.parse(localStorage.getItem(ROSTER_STORAGE_KEY) || '[]');
-      } catch (e) {
-        reportsDB = [];
-        paymentsDB = [];
-        officeMetaDB = {};
-        rosterList = [];
-      }
-
-      // Check URL query param ?syncUrl=... for 1-click bookmarked setup
-      const params = new URLSearchParams(window.location.search);
-      const urlFromQuery = params.get('syncUrl');
-      if (urlFromQuery) {
-        localStorage.setItem(GSHEET_URL_KEY, urlFromQuery.trim());
-      }
-
-      const savedUrl = localStorage.getItem(GSHEET_URL_KEY) || '';
-      document.getElementById('gsheet-url-input').value = savedUrl;
-      updateBoyShareLinkPreview();
-      updateConnectionUI(Boolean(savedUrl));
-    }
-    // JSONP fallback for Google Apps Script when CORS blocks standard fetch
-    function fetchJsonpFallback(baseUrl) {
-      return new Promise((resolve, reject) => {
-        const cbName = 'tiuAdminCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('JSONP timed out'));
-        }, 12000);
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          script.remove();
-        }
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('JSONP script load error'));
-        };
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        script.src = `${baseUrl}${sep}action=list&callback=${cbName}&t=${Date.now()}`;
-        document.head.appendChild(script);
-      });
-    }
-
-    // Live Fetch from Google Apps Script Web App URL (Supports standard JSON + JSONP)
-    async function syncFromCloud(silent = false) {
-      const url = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
-      if (!url) {
-        if (!silent) openModal('setup-modal');
-        return;
-      }
-
-      const icon = document.getElementById('sync-now-icon');
-      icon.classList.add('fa-spin');
-      updateConnectionUI(true, true);
-
-      try {
-        let data = null;
-        try {
-          const sep = url.includes('?') ? '&' : '?';
-          const res = await fetch(`${url}${sep}action=list&t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          data = await res.json();
-        } catch (fetchErr) {
-          // Fallback to JSONP if browser blocks redirect/CORS
-          data = await fetchJsonpFallback(url);
-        }
-
-        const incomingReports = Array.isArray(data)
-          ? data
-          : (data.reports || data.records || []);
-        const incomingPayments = Array.isArray(data.payments) ? data.payments : [];
-
-        mergeAllData(incomingReports, incomingPayments, true);
-
-        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        document.getElementById('last-sync-label').textContent = `• Live synced at ${nowTime}`;
-        updateConnectionUI(true, false);
-
-        if (!silent) {
-          showToast(`Live Sync Complete: ${incomingReports.length} reports & ${incomingPayments.length} payment logs loaded.`, 'success');
-        }
-      } catch (err) {
-        updateConnectionUI(true, false, err.message);
-        document.getElementById('last-sync-label').textContent = `• Sync failed (${err.message})`;
-        if (!silent) {
-          showToast('Live Sync failed. Click Connect / Apps Script -> Test Connection to diagnose.', 'error');
-        }
-      } finally {
-        icon.classList.remove('fa-spin');
-      }
-    }
-
-    function updateBoyShareLinkPreview() {
-      const url = (document.getElementById('gsheet-url-input')?.value || '').trim();
-      const baseBoyApp = 'https://ravicheku.github.io/TIU-DC-DELIVERY/';
-      const out = document.getElementById('boy-share-link-output');
-      if (out) {
-        out.value = url ? `${baseBoyApp}?sync=${encodeURIComponent(url)}` : baseBoyApp;
-      }
-    }
-
-    function copyBoyWhatsAppLink() {
-      updateBoyShareLinkPreview();
-      const link = document.getElementById('boy-share-link-output').value;
-      copyTextFallback(link);
-      showToast('1-Click Delivery Boy Setup Link copied! Paste it in your WhatsApp group.', 'success');
-    }
-
-    function shareBoyLinkOnWhatsApp() {
-      updateBoyShareLinkPreview();
-      const link = document.getElementById('boy-share-link-output').value;
-      const text = `TIU DC Delivery Boys – Tap this link once to connect your app to the Office Admin Dashboard:\n${link}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    }
-
-    async function runConnectionSelfTest() {
-      const url = document.getElementById('gsheet-url-input').value.trim();
-      const statusEl = document.getElementById('test-conn-result');
-      const btn = document.getElementById('btn-test-conn');
-      if (!url || !url.startsWith('https://script.google.com/macros/s/')) {
-        statusEl.textContent = 'Paste a valid Google Apps Script /exec URL first.';
-        statusEl.className = 'text-[11px] font-bold text-rose-600';
-        return;
-      }
-      localStorage.setItem(GSHEET_URL_KEY, url);
-      updateBoyShareLinkPreview();
-
-      btn.disabled = true;
-      statusEl.textContent = 'Testing write & read with Google Sheet...';
-      statusEl.className = 'text-[11px] font-bold text-sky-700';
-
-      try {
-        const testPayload = {
-          device: 'Admin Test',
-          reports: [{
-            date: getTodayStr(),
-            boy: 'Admin Connection Test',
-            assigned: 10,
-            delivered: 9,
-            picked: 1,
-            packed: 1,
-            codTotal: 1000,
-            codUpi: 400,
-            codCash: 600,
-            shortAmount: 0,
-            n500: 1,
-            n100: 1,
-            remarks: '2-second connection verification test'
-          }]
-        };
-        const body = new URLSearchParams();
-        body.set('payload', JSON.stringify(testPayload));
-        await fetch(url, { method: 'POST', mode: 'no-cors', body });
-
-        await new Promise(r => setTimeout(r, 1500));
-        await syncFromCloud(true);
-
-        const found = reportsDB.some(r => r.boyName === 'Admin Connection Test' && r.date === getTodayStr());
-        if (found) {
-          statusEl.textContent = '✓ Success! Write & Live Read verified.';
-          statusEl.className = 'text-[11px] font-bold text-emerald-700';
-          showToast('Connection verified! Test report appeared in your dashboard.', 'success');
-        } else {
-          statusEl.textContent = 'Sent test write, but read did not see it yet. Re-deploy Apps Script as New Deployment (Anyone).';
-          statusEl.className = 'text-[11px] font-bold text-amber-700';
-        }
-      } catch (err) {
-        statusEl.textContent = 'Failed: ' + err.message;
-        statusEl.className = 'text-[11px] font-bold text-rose-600';
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function saveAndConnectUrl() {
-      const url = document.getElementById('gsheet-url-input').value.trim();
-      if (!url || !url.startsWith('http')) {
-        showToast('Please paste a valid Google Apps Script Web App URL (https://script.google.com/...).', 'error');
-        return;
-      }
-      localStorage.setItem(GSHEET_URL_KEY, url);
-      updateBoyShareLinkPreview();
-      closeModal('setup-modal');
-      syncFromCloud(false);
-    }
-
-    function copyShareableAdminLink() {
-      const url = document.getElementById('gsheet-url-input').value.trim();
-      if (!url) {
-        showToast('Paste your Web App URL first to generate a pre-configured link.', 'error');
-        return;
-      }
-      const base = window.location.href.split('?')[0];
-      const shareUrl = `${base}?syncUrl=${encodeURIComponent(url)}`;
-      copyTextFallback(shareUrl);
-      showToast('Pre-configured Admin Dashboard link copied!', 'success');
-    }
-
-    function handleAutoRefreshChange() {
-      if (autoRefreshTimer) {
-        clearInterval(autoRefreshTimer);
-        autoRefreshTimer = null;
-      }
-      const sec = Number(document.getElementById('auto-refresh-select').value) || 0;
-      if (sec > 0) {
-        autoRefreshTimer = setInterval(() => {
-          if (localStorage.getItem(GSHEET_URL_KEY)) {
-            syncFromCloud(true);
-          }
-        }, sec * 1000);
-      }
-    }
-
-    // Period & Filter Handling
-    function handlePresetChange() {
-      const preset = document.getElementById('filter-preset').value;
-      const singleWrap = document.getElementById('single-date-wrap');
-      const rangeWrap = document.getElementById('range-date-wrap');
-
-      singleWrap.classList.add('hidden');
-      rangeWrap.classList.add('hidden');
-
-      if (preset === 'today') {
-        singleWrap.classList.remove('hidden');
-        document.getElementById('filter-date').value = getTodayStr();
-      } else if (preset === 'yesterday') {
-        singleWrap.classList.remove('hidden');
-        document.getElementById('filter-date').value = getDateOffsetStr(-1);
-      } else if (preset === 'single') {
-        singleWrap.classList.remove('hidden');
-      } else if (preset === 'last7') {
-        rangeWrap.classList.remove('hidden');
-        document.getElementById('filter-start').value = getDateOffsetStr(-6);
-        document.getElementById('filter-end').value = getTodayStr();
-      } else if (preset === 'month') {
-        rangeWrap.classList.remove('hidden');
-        const today = getTodayStr();
-        document.getElementById('filter-start').value = today.slice(0, 8) + '01';
-        document.getElementById('filter-end').value = today;
-      } else if (preset === 'range') {
-        rangeWrap.classList.remove('hidden');
-      }
-
-      renderDashboard();
-    }
-
-    function onManualDateInput() {
-      const val = document.getElementById('filter-date').value;
-      if (val === getTodayStr()) document.getElementById('filter-preset').value = 'today';
-      else if (val === getDateOffsetStr(-1)) document.getElementById('filter-preset').value = 'yesterday';
-      else document.getElementById('filter-preset').value = 'single';
-      renderDashboard();
-    }
-
-    function populateBoyFilterDropdown() {
-      const select = document.getElementById('filter-boy');
-      const currentVal = select.value;
-      const allNames = new Set([...rosterList, ...reportsDB.map(r => r.boyName), ...paymentsDB.map(p => p.boyName)]);
-      const uniqueBoys = [...allNames].filter(Boolean).sort((a, b) => a.localeCompare(b));
-
-      select.innerHTML = `<option value="ALL">All Delivery Boys (${uniqueBoys.length})</option>`;
-      uniqueBoys.forEach(boy => {
-        const opt = document.createElement('option');
-        opt.value = boy;
-        opt.textContent = boy;
-        select.appendChild(opt);
-      });
-
-      if (uniqueBoys.includes(currentVal)) select.value = currentVal;
-    }
-
-    function matchesDateFilter(dateStr) {
-      const preset = document.getElementById('filter-preset').value;
-      if (preset === 'all') return true;
-      if (preset === 'today' || preset === 'yesterday' || preset === 'single') {
-        const target = document.getElementById('filter-date').value;
-        return !target || dateStr === target;
-      }
-      const start = document.getElementById('filter-start').value;
-      const end = document.getElementById('filter-end').value;
-      if (start && dateStr < start) return false;
-      if (end && dateStr > end) return false;
-      return true;
-    }
-
-    function getFilteredReports() {
-      const boyFilter = document.getElementById('filter-boy').value;
-      const searchQ = (document.getElementById('table-search')?.value || '').trim().toLowerCase();
-
-      return reportsDB.filter(r => {
-        if (!matchesDateFilter(r.date)) return false;
-        if (boyFilter !== 'ALL' && r.boyName !== boyFilter) return false;
-        if (searchQ) {
-          const hay = `${r.boyName} ${r.remarks} ${r.date}`.toLowerCase();
-          if (!hay.includes(searchQ)) return false;
-        }
-        return true;
-      }).sort((a, b) => b.date.localeCompare(a.date) || a.boyName.localeCompare(b.boyName));
-    }
-
-    function getFilteredPayments() {
-      const boyFilter = document.getElementById('filter-boy').value;
-      return paymentsDB.filter(p => {
-        if (!matchesDateFilter(p.date)) return false;
-        if (boyFilter !== 'ALL' && p.boyName !== boyFilter) return false;
-        return true;
-      }).sort((a, b) => b.date.localeCompare(a.date) || b.timestamp.localeCompare(a.timestamp));
-    }
-
-    // Main Dashboard Render
-    function renderDashboard() {
-      const filteredReports = getFilteredReports();
-      const filteredPayments = getFilteredPayments();
-
-      document.getElementById('record-count-label').textContent = filteredReports.length;
-      document.getElementById('payment-count-label').textContent = filteredPayments.length;
-      document.getElementById('tab-payment-badge').textContent = filteredPayments.length;
-
-      // Update Print Header
-      const preset = document.getElementById('filter-preset').value;
-      const printLabel = (preset === 'today' || preset === 'yesterday' || preset === 'single')
-        ? `Report Date: ${document.getElementById('filter-date').value}`
-        : preset === 'all'
-          ? 'Period: All Recorded Dates'
-          : `Period: ${document.getElementById('filter-start').value} to ${document.getElementById('filter-end').value}`;
-      document.getElementById('print-subtitle').textContent = printLabel;
-      document.getElementById('print-timestamp').textContent = new Date().toLocaleString('en-IN');
-
-      // Render Roster Submission Tracker (for single date views)
-      renderRosterTracker();
-
-      // Calculate KPI Totals
-      const totals = filteredReports.reduce((acc, r) => {
-        acc.assigned += r.assigned;
-        acc.delivered += r.delivered;
-        acc.pending += r.pending;
-        acc.pickups += r.pickups;
-        acc.packed += r.packed;
-        acc.totalCod += r.totalCod;
-        acc.upi += r.upi;
-        acc.cash += r.cash;
-        acc.short += r.short;
-        acc.d500 += r.d500;
-        acc.d200 += r.d200;
-        acc.d100 += r.d100;
-        acc.d50 += r.d50;
-        acc.d20 += r.d20;
-        acc.d10 += r.d10;
-        acc.coins += r.coins;
-        acc.denomTotal += r.denomTotal;
-        return acc;
-      }, {
-        assigned: 0, delivered: 0, pending: 0, pickups: 0, packed: 0,
-        totalCod: 0, upi: 0, cash: 0, short: 0,
-        d500: 0, d200: 0, d100: 0, d50: 0, d20: 0, d10: 0, coins: 0, denomTotal: 0
-      });
-
-      const totalPaymentsLogged = filteredPayments.reduce((s, p) => s + p.amount, 0);
-      const teamRate = totals.assigned > 0 ? (totals.delivered / totals.assigned) * 100 : 0;
-
-      // Update KPI Cards
-      document.getElementById('kpi-assigned').textContent = totals.assigned.toLocaleString('en-IN');
-      document.getElementById('kpi-delivered').textContent = totals.delivered.toLocaleString('en-IN');
-      document.getElementById('kpi-pending').textContent = totals.pending.toLocaleString('en-IN');
-      document.getElementById('kpi-rate').textContent = `${teamRate.toFixed(1)}%`;
-
-      const rateCard = document.getElementById('kpi-rate-card');
-      const rateBadge = document.getElementById('kpi-rate-badge');
-      if (totals.assigned === 0) {
-        rateCard.className = 'bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]';
-        rateBadge.className = 'text-[11px] font-medium text-slate-500 mt-0.5';
-        rateBadge.textContent = 'Target ≥ 89%';
-      } else if (teamRate >= 89) {
-        rateCard.className = 'bg-emerald-50/80 rounded-2xl p-3.5 shadow-sm border border-emerald-300';
-        rateBadge.className = 'text-[11px] font-bold text-[#059669] mt-0.5';
-        rateBadge.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i>Target Hit (≥89%)';
-      } else {
-        rateCard.className = 'bg-amber-50/80 rounded-2xl p-3.5 shadow-sm border border-amber-300';
-        rateBadge.className = 'text-[11px] font-bold text-[#D97706] mt-0.5';
-        rateBadge.innerHTML = '<i class="fa-solid fa-arrow-trend-down mr-1"></i>Below 89%';
-      }
-
-      document.getElementById('kpi-pickups').textContent = totals.pickups.toLocaleString('en-IN');
-      document.getElementById('kpi-packed').textContent = totals.packed.toLocaleString('en-IN');
-      document.getElementById('kpi-total-cod').textContent = formatINR(totals.totalCod);
-      document.getElementById('kpi-cash').textContent = formatINR(totals.cash);
-      document.getElementById('kpi-upi').textContent = formatINR(totals.upi);
-      document.getElementById('kpi-payments-total').textContent = formatINR(totalPaymentsLogged);
-
-      const shortCard = document.getElementById('kpi-short-card');
-      const shortValEl = document.getElementById('kpi-short');
-      const shortIcon = document.getElementById('kpi-short-icon');
-      shortValEl.textContent = formatINR(totals.short);
-
-      if (totals.short > 0) {
-        shortCard.className = 'bg-rose-50 rounded-2xl p-3.5 shadow-sm border-2 border-rose-400';
-        shortValEl.className = 'text-lg font-extrabold text-[#DC2626] num-tabular truncate';
-        shortIcon.className = 'fa-solid fa-triangle-exclamation text-[#DC2626] text-xs animate-pulse';
-      } else {
-        shortCard.className = 'bg-white rounded-2xl p-3.5 shadow-sm border border-[#E2E8F0]';
-        shortValEl.className = 'text-lg font-extrabold text-[#059669] num-tabular truncate';
-        shortIcon.className = 'fa-solid fa-circle-check text-[#059669] text-xs';
-      }
-
-      // Render Tab 1 Table
-      renderEodTable(filteredReports, totals, teamRate);
-
-      // Render Tab 2 Denominations & CDM
-      renderDenominationTab(filteredReports, totals);
-
-      // Render Tab 3 Payments
-      renderPaymentsTab(filteredPayments);
-
-      // Render Tab 4 Cumulative Leaderboard
-      renderLeaderboardTab(filteredReports);
-    }
-
-    // Render Missing / Submitted Boys Tracker
-    function renderRosterTracker() {
-      const section = document.getElementById('roster-tracker-section');
-      const preset = document.getElementById('filter-preset').value;
-      const isSingle = (preset === 'today' || preset === 'yesterday' || preset === 'single');
-
-      if (!isSingle || rosterList.length === 0) {
-        section.classList.add('hidden');
-        return;
-      }
-
-      section.classList.remove('hidden');
-      const targetDate = document.getElementById('filter-date').value;
-      document.getElementById('roster-date-label').textContent = targetDate;
-
-      const submittedMap = new Map();
-      reportsDB.filter(r => r.date === targetDate).forEach(r => {
-        submittedMap.set(r.boyName.toLowerCase(), r);
-      });
-
-      const container = document.getElementById('roster-pills-container');
-      let missingCount = 0;
-
-      container.innerHTML = rosterList.map(name => {
-        const rec = submittedMap.get(name.toLowerCase());
-        if (rec) {
-          const pct = rec.assigned > 0 ? ((rec.delivered / rec.assigned) * 100).toFixed(0) : '0';
-          return `
-            <button onclick="openDetailModal('${rec.id}')"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition cursor-pointer">
-              <i class="fa-solid fa-circle-check text-[#059669]"></i>
-              <span>${escapeHtml(name)}</span>
-              <span class="text-[11px] font-bold text-[#059669] num-tabular">(${rec.delivered}/${rec.assigned} &bull; ${pct}%)</span>
-            </button>
-          `;
-        } else {
-          missingCount++;
-          return `
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-xs font-semibold">
-              <i class="fa-solid fa-hourglass-half text-[#D97706]"></i>
-              <span>${escapeHtml(name)}</span>
-              <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-200/70 text-amber-900 font-bold">Pending</span>
-            </span>
-          `;
-        }
-      }).join('');
-
-      const remBtn = document.getElementById('btn-whatsapp-reminder');
-      remBtn.classList.toggle('hidden', missingCount === 0);
-    }
-
-    function copyMissingBoysReminder() {
-      const targetDate = document.getElementById('filter-date').value;
-      const submittedSet = new Set(
-        reportsDB.filter(r => r.date === targetDate).map(r => r.boyName.toLowerCase())
-      );
-      const missing = rosterList.filter(name => !submittedSet.has(name.toLowerCase()));
-      if (!missing.length) {
-        showToast('All boys have already submitted their EOD reports!', 'success');
-        return;
-      }
-      const msg = [
-        `*TIU DC EOD REMINDER (${targetDate})*`,
-        `Please submit your EOD Delivery & COD report in the app immediately:`,
-        ...missing.map((n, i) => `${i + 1}. ${n}`),
-        `App Link: https://ravicheku.github.io/TIU-DC-DELIVERY/`
-      ].join('\n');
-      copyTextFallback(msg);
-      showToast(`WhatsApp reminder copied for ${missing.length} pending boy(s)!`, 'success');
-    }
-
-    // Tab 1 Render
-    function renderEodTable(filtered, totals, teamRate) {
-      const tbody = document.getElementById('reports-tbody');
-      const tfoot = document.getElementById('reports-tfoot');
-      const emptyState = document.getElementById('empty-state');
-
-      if (!filtered.length) {
-        tbody.innerHTML = '';
-        tfoot.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      tbody.innerHTML = filtered.map(r => {
-        const delPct = r.assigned > 0 ? (r.delivered / r.assigned) * 100 : 0;
-        const badgeCls = r.assigned === 0
-          ? 'bg-slate-100 text-slate-600'
-          : delPct >= 89
-            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-            : 'bg-amber-100 text-amber-800 border border-amber-200';
-
-        const shortCls = r.short > 0 ? 'text-[#DC2626] font-extrabold bg-rose-50' : 'text-slate-500';
-        const denomMismatch = r.denomTotal > 0 && r.denomTotal !== r.cash;
-
-        return `
-          <tr onclick="openDetailModal('${r.id}')" class="hover:bg-sky-50/60 transition-colors cursor-pointer">
-            <td class="py-3 px-3.5 whitespace-nowrap text-slate-600 num-tabular text-xs">${r.date}</td>
-            <td class="py-3 px-3.5 whitespace-nowrap font-bold text-slate-900">
-              ${escapeHtml(r.boyName)}
-              <i class="fa-solid fa-up-right-from-square text-[10px] text-slate-400 ml-1 no-print"></i>
-            </td>
-            <td class="py-3 px-3 text-right num-tabular font-medium">${r.assigned}</td>
-            <td class="py-3 px-3 text-right num-tabular font-bold text-[#059669]">${r.delivered}</td>
-            <td class="py-3 px-3 text-right num-tabular font-semibold ${r.pending > 0 ? 'text-[#D97706]' : 'text-slate-400'}">${r.pending}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold num-tabular ${badgeCls}">
-                ${delPct.toFixed(1)}%
-              </span>
-            </td>
-            <td class="py-3 px-3 text-right num-tabular text-indigo-700 font-medium">${r.pickups}</td>
-            <td class="py-3 px-3 text-right num-tabular text-slate-700">${r.packed}</td>
-            <td class="py-3 px-3.5 text-right num-tabular font-bold text-slate-900">${formatINR(r.totalCod)}</td>
-            <td class="py-3 px-3.5 text-right num-tabular text-sky-700 font-medium">${formatINR(r.upi)}</td>
-            <td class="py-3 px-3.5 text-right num-tabular text-[#059669] font-bold">${formatINR(r.cash)}</td>
-            <td class="py-3 px-3.5 text-right num-tabular ${denomMismatch ? 'text-amber-700 font-bold' : 'text-slate-700'}">
-              ${formatINR(r.denomTotal)}
-              ${denomMismatch ? '<i class="fa-solid fa-circle-exclamation text-amber-500 ml-1 text-[10px]" title="Denomination differs from COD Cash"></i>' : ''}
-            </td>
-            <td class="py-3 px-3.5 text-right num-tabular ${shortCls}">${r.short > 0 ? formatINR(r.short) : '₹0'}</td>
-            <td class="py-3 px-3.5 text-xs text-slate-600 max-w-[180px] truncate" title="${escapeHtml(r.remarks)}">
-              ${r.remarks ? escapeHtml(r.remarks) : '<span class="text-slate-300">—</span>'}
-            </td>
-            <td class="py-3 px-3.5 text-center whitespace-nowrap no-print" onclick="event.stopPropagation()">
-              <div class="inline-flex items-center gap-1">
-                <button onclick="openEntryModal('${r.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer" title="Edit">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-                <button onclick="deleteRecord('${r.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Delete">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      const totalBadgeCls = teamRate >= 89 ? 'bg-[#059669] text-white' : 'bg-[#D97706] text-white';
-      tfoot.innerHTML = `
-        <tr>
-          <td class="py-3 px-3.5 uppercase text-xs" colspan="2">Team Totals (${filtered.length} Reports)</td>
-          <td class="py-3 px-3 text-right num-tabular">${totals.assigned}</td>
-          <td class="py-3 px-3 text-right num-tabular text-[#059669]">${totals.delivered}</td>
-          <td class="py-3 px-3 text-right num-tabular text-[#D97706]">${totals.pending}</td>
-          <td class="py-3 px-3 text-center">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold num-tabular ${totalBadgeCls}">
-              ${teamRate.toFixed(1)}%
-            </span>
-          </td>
-          <td class="py-3 px-3 text-right num-tabular text-indigo-700">${totals.pickups}</td>
-          <td class="py-3 px-3 text-right num-tabular">${totals.packed}</td>
-          <td class="py-3 px-3.5 text-right num-tabular">${formatINR(totals.totalCod)}</td>
-          <td class="py-3 px-3.5 text-right num-tabular text-sky-700">${formatINR(totals.upi)}</td>
-          <td class="py-3 px-3.5 text-right num-tabular text-[#059669]">${formatINR(totals.cash)}</td>
-          <td class="py-3 px-3.5 text-right num-tabular">${formatINR(totals.denomTotal)}</td>
-          <td class="py-3 px-3.5 text-right num-tabular ${totals.short > 0 ? 'text-[#DC2626] bg-rose-100' : 'text-[#059669]'}">${formatINR(totals.short)}</td>
-          <td class="py-3 px-3.5"></td>
-          <td class="py-3 px-3.5 no-print"></td>
-        </tr>
-      `;
-    }
-
-    // Tab 2 Render: Denomination Bundle & CDM Check
-    function renderDenominationTab(filtered, totals) {
-      const denoms = [
-        { label: '₹500', count: totals.d500, val: totals.d500 * 500 },
-        { label: '₹200', count: totals.d200, val: totals.d200 * 200 },
-        { label: '₹100', count: totals.d100, val: totals.d100 * 100 },
-        { label: '₹50',  count: totals.d50,  val: totals.d50 * 50 },
-        { label: '₹20',  count: totals.d20,  val: totals.d20 * 20 },
-        { label: '₹10',  count: totals.d10,  val: totals.d10 * 10 },
-        { label: 'Coins', count: null,       val: totals.coins }
-      ];
-
-      document.getElementById('denom-grid').innerHTML = denoms.map(d => `
-        <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col justify-between shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">${d.label}</span>
-            ${d.count !== null
-              ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 num-tabular">&times;${d.count} pcs</span>`
-              : '<span class="text-[10px] text-slate-400">Misc</span>'}
-          </div>
-          <div class="text-base font-extrabold text-slate-900 num-tabular mt-2">${formatINR(d.val)}</div>
-        </div>
-      `).join('');
-
-      document.getElementById('recon-expected-cash').textContent = formatINR(totals.cash);
-      document.getElementById('recon-denom-total').textContent = formatINR(totals.denomTotal);
-
-      const diff = totals.denomTotal - totals.cash;
-      const diffEl = document.getElementById('recon-diff');
-      const diffBox = document.getElementById('recon-diff-box');
-      const statusPill = document.getElementById('denom-status-pill');
-
-      diffEl.textContent = (diff > 0 ? '+' : '') + formatINR(diff);
-
-      if (totals.cash === 0 && totals.denomTotal === 0) {
-        statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
-        statusPill.textContent = 'No Cash Data';
-        diffBox.className = 'p-3.5 rounded-xl bg-white border border-slate-200';
-        diffEl.className = 'text-base font-extrabold text-slate-900 num-tabular mt-0.5';
-      } else if (diff === 0) {
-        statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-        statusPill.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i>Bundles Tallied';
-        diffBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200';
-        diffEl.className = 'text-base font-extrabold text-[#059669] num-tabular mt-0.5';
-      } else {
-        statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
-        statusPill.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i>Variance Found';
-        diffBox.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-300';
-        diffEl.className = 'text-base font-extrabold text-[#DC2626] num-tabular mt-0.5';
-      }
-
-      // Check individual boys with Denom != COD Cash
-      const mismatchedBoys = filtered.filter(r => r.denomTotal !== r.cash && (r.denomTotal > 0 || r.cash > 0));
-      const mismatchBox = document.getElementById('denom-mismatch-list');
-      if (mismatchedBoys.length > 0) {
-        mismatchBox.classList.remove('hidden');
-        mismatchBox.innerHTML = `
-          <div class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Boys with Denomination vs COD Cash Difference:</div>
-          <ul class="list-disc list-inside space-y-0.5">
-            ${mismatchedBoys.map(b => `<li><strong>${escapeHtml(b.boyName)}</strong> (${b.date}): Denom = ${formatINR(b.denomTotal)} vs Cash = ${formatINR(b.cash)} (Diff: ${formatINR(b.denomTotal - b.cash)})</li>`).join('')}
-          </ul>
-        `;
-      } else {
-        mismatchBox.classList.add('hidden');
-      }
-
-      window._currentExpectedCash = totals.cash;
-      document.getElementById('office-expected-display').textContent = formatINR(totals.cash);
-      loadOfficeMetaForCurrentFilter();
-      updateOfficeDepositCheck();
-    }
-
-    // Tab 3 Render: Payment History & UTR Log
-    function renderPaymentsTab(passedPayments = null) {
-      const allFiltered = passedPayments || getFilteredPayments();
-      const modeFilter = document.getElementById('payment-mode-filter').value;
-
-      // Mode Summary Cards
-      const modeTotals = { Cash: 0, 'Account/UPI': 0, 'Bank Deposit': 0, Other: 0 };
-      allFiltered.forEach(p => {
-        if (modeTotals[p.paymentMode] !== undefined) modeTotals[p.paymentMode] += p.amount;
-        else modeTotals.Other += p.amount;
-      });
-
-      document.getElementById('payment-mode-summary').innerHTML = Object.entries(modeTotals).map(([mode, amt]) => `
-        <div class="p-3 rounded-xl bg-white border border-slate-200">
-          <div class="text-[11px] font-bold uppercase text-slate-500">${mode}</div>
-          <div class="text-base font-extrabold text-slate-900 num-tabular mt-0.5">${formatINR(amt)}</div>
-        </div>
-      `).join('');
-
-      const rows = modeFilter === 'ALL'
-        ? allFiltered
-        : allFiltered.filter(p => p.paymentMode === modeFilter);
-
-      const tbody = document.getElementById('payments-tbody');
-      const empty = document.getElementById('payments-empty-state');
-
-      if (!rows.length) {
-        tbody.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      empty.classList.add('hidden');
-      tbody.innerHTML = rows.map(p => {
-        const modeBadge = p.paymentMode === 'Cash'
-          ? 'bg-emerald-100 text-emerald-800'
-          : p.paymentMode.includes('UPI')
-            ? 'bg-sky-100 text-sky-800'
-            : 'bg-indigo-100 text-indigo-800';
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 whitespace-nowrap num-tabular text-slate-600">${p.date}</td>
-            <td class="py-3 px-4 whitespace-nowrap font-bold text-slate-900">${escapeHtml(p.boyName)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${modeBadge}">${escapeHtml(p.paymentMode)}</span>
-            </td>
-            <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold text-slate-900 num-tabular">${formatINR(p.amount)}</td>
-            <td class="py-3 px-4 whitespace-nowrap font-mono text-xs text-slate-700">${p.referenceUtr ? escapeHtml(p.referenceUtr) : '—'}</td>
-            <td class="py-3 px-4 whitespace-nowrap text-slate-700">${p.receivedBy ? escapeHtml(p.receivedBy) : '—'}</td>
-            <td class="py-3 px-4 text-slate-600">${p.remarks ? escapeHtml(p.remarks) : '—'}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // Tab 4 Render: Cumulative Boy Leaderboard
-    function renderLeaderboardTab(filtered) {
-      const byBoy = new Map();
-      filtered.forEach(r => {
-        if (!byBoy.has(r.boyName)) {
-          byBoy.set(r.boyName, {
-            boyName: r.boyName, days: new Set(),
-            assigned: 0, delivered: 0, pending: 0, pickups: 0, totalCod: 0, short: 0
-          });
-        }
-        const agg = byBoy.get(r.boyName);
-        agg.days.add(r.date);
-        agg.assigned += r.assigned;
-        agg.delivered += r.delivered;
-        agg.pending += r.pending;
-        agg.pickups += r.pickups;
-        agg.totalCod += r.totalCod;
-        agg.short += r.short;
-      });
-
-      const list = Array.from(byBoy.values()).sort((a, b) => {
-        const rateA = a.assigned > 0 ? a.delivered / a.assigned : 0;
-        const rateB = b.assigned > 0 ? b.delivered / b.assigned : 0;
-        return rateB - rateA || b.delivered - a.delivered;
-      });
-
-      const tbody = document.getElementById('leaderboard-tbody');
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-slate-500">No data available for leaderboard.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map((b, idx) => {
-        const rate = b.assigned > 0 ? (b.delivered / b.assigned) * 100 : 0;
-        const badgeCls = rate >= 89 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-extrabold text-slate-500 num-tabular">#${idx + 1}</td>
-            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(b.boyName)}</td>
-            <td class="py-3 px-3 text-center num-tabular">${b.days.size}</td>
-            <td class="py-3 px-3 text-right num-tabular">${b.assigned}</td>
-            <td class="py-3 px-3 text-right num-tabular font-bold text-[#059669]">${b.delivered}</td>
-            <td class="py-3 px-3 text-right num-tabular text-[#D97706]">${b.pending}</td>
-            <td class="py-3 px-3 text-center">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold num-tabular ${badgeCls}">${rate.toFixed(1)}%</span>
-            </td>
-            <td class="py-3 px-3 text-right num-tabular text-indigo-700">${b.pickups}</td>
-            <td class="py-3 px-4 text-right num-tabular font-bold">${formatINR(b.totalCod)}</td>
-            <td class="py-3 px-4 text-right num-tabular ${b.short > 0 ? 'text-[#DC2626] font-bold' : 'text-slate-400'}">${formatINR(b.short)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // Boy Full Detail Modal
-    function openDetailModal(recordId) {
-      const r = reportsDB.find(item => item.id === recordId);
-      if (!r) return;
-
-      const delPct = r.assigned > 0 ? ((r.delivered / r.assigned) * 100).toFixed(1) : '0.0';
-      document.getElementById('detail-boy-name').textContent = `${r.boyName} – Full EOD Breakdown`;
-      document.getElementById('detail-date-sub').textContent = `Report Date: ${r.date}${r.timestamp ? ' • Synced: ' + new Date(r.timestamp).toLocaleString('en-IN') : ''}`;
-
-      document.getElementById('detail-modal-body').innerHTML = `
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-[11px] text-slate-500 font-semibold">Assigned</div>
-            <div class="text-lg font-extrabold text-slate-900 num-tabular">${r.assigned}</div>
-          </div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <div class="text-[11px] text-emerald-700 font-semibold">Delivered (${delPct}%)</div>
-            <div class="text-lg font-extrabold text-[#059669] num-tabular">${r.delivered}</div>
-          </div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <div class="text-[11px] text-amber-700 font-semibold">Pending</div>
-            <div class="text-lg font-extrabold text-[#D97706] num-tabular">${r.pending}</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
-            <span class="text-slate-600 font-semibold">Pickups Completed</span>
-            <span class="font-extrabold text-indigo-700 num-tabular text-sm">${r.pickups}</span>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
-            <span class="text-slate-600 font-semibold">Packed Shipments</span>
-            <span class="font-extrabold text-slate-900 num-tabular text-sm">${r.packed}</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-slate-900 text-white space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Total COD Expected:</span>
-            <span class="font-extrabold num-tabular">${formatINR(r.totalCod)}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Account / UPI Collected:</span>
-            <span class="font-bold text-sky-400 num-tabular">${formatINR(r.upi)}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">COD Cash Handover:</span>
-            <span class="font-bold text-emerald-400 num-tabular">${formatINR(r.cash)}</span>
-          </div>
-          <div class="flex justify-between pt-2 border-t border-slate-700">
-            <span class="text-slate-300 font-bold">Cash Shortage:</span>
-            <span class="font-extrabold num-tabular ${r.short > 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatINR(r.short)}</span>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex justify-between items-center font-bold text-slate-800">
-            <span>Cash Note Denominations</span>
-            <span class="text-[#059669] num-tabular">Total: ${formatINR(r.denomTotal)}</span>
-          </div>
-          <div class="grid grid-cols-4 gap-2 text-center num-tabular">
-            <div class="p-2 rounded-lg bg-white border border-slate-200"><div class="text-[10px] text-slate-500">₹500</div><div class="font-bold">&times;${r.d500}</div></div>
-            <div class="p-2 rounded-lg bg-white border border-slate-200"><div class="text-[10px] text-slate-500">₹200</div><div class="font-bold">&times;${r.d200}</div></div>
-            <div class="p-2 rounded-lg bg-white border border-slate-200"><div class="text-[10px] text-slate-500">₹100</div><div class="font-bold">&times;${r.d100}</div></div>
-            <div class="p-2 rounded-lg bg-white border border-slate-200"><div class="text-[10px] text-slate-500">₹50</div><div class="font-bold">&times;${r.d50}</div></div>
-            <div class="p-2 rounded-lg bg-white border border-slate-200"><div class="text-[10px] text-slate-500">₹20</div><div class="font-bold">&times;${r.d20}</div></div>
-            <div class="p-2 rounded-lg bg-white border border-slate-200"><div class="text-[10px] text-slate-500">₹10</div><div class="font-bold">&times;${r.d10}</div></div>
-            <div class="p-2 rounded-lg bg-white border border-slate-200 col-span-2"><div class="text-[10px] text-slate-500">Coins</div><div class="font-bold">${formatINR(r.coins)}</div></div>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-          <div class="text-[11px] font-bold text-amber-900 uppercase mb-0.5">Boy Remarks</div>
-          <div class="text-slate-800">${r.remarks ? escapeHtml(r.remarks) : 'No remarks entered.'}</div>
-        </div>
-      `;
-      openModal('detail-modal');
-    }
-
-    // Roster Management Helpers
-    function renderRosterModalList() {
-      const container = document.getElementById('roster-edit-list');
-      if (!rosterList.length) {
-        container.innerHTML = `<p class="text-slate-400 text-center py-4">No boys in roster yet.</p>`;
-        return;
-      }
-      container.innerHTML = rosterList.map((name, idx) => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="font-bold text-slate-800">${escapeHtml(name)}</span>
-          <button onclick="removeRosterBoy(${idx})" class="text-rose-600 hover:text-rose-800 p-1 cursor-pointer">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function addRosterBoy() {
-      const input = document.getElementById('new-roster-boy');
-      const name = input.value.trim();
-      if (!name) return;
-      if (!rosterList.some(n => n.toLowerCase() === name.toLowerCase())) {
-        rosterList.push(name);
-        saveDB();
-        populateBoyFilterDropdown();
-        renderRosterModalList();
-        renderDashboard();
-      }
-      input.value = '';
-    }
-
-    function removeRosterBoy(idx) {
-      rosterList.splice(idx, 1);
-      saveDB();
-      populateBoyFilterDropdown();
-      renderRosterModalList();
-      renderDashboard();
-    }
-
-    function syncRosterFromHistory() {
-      const set = new Set(rosterList.map(n => n.toLowerCase()));
-      reportsDB.forEach(r => {
-        if (r.boyName && !set.has(r.boyName.toLowerCase())) {
-          rosterList.push(r.boyName);
-          set.add(r.boyName.toLowerCase());
-        }
-      });
-      saveDB();
-      populateBoyFilterDropdown();
-      renderRosterModalList();
-      renderDashboard();
-      showToast('Roster updated from report history.', 'success');
-    }
-
-    // Main Tab Switcher
-    function switchMainTab(tabKey) {
-      ['eod', 'denom', 'payments', 'trends'].forEach(k => {
-        const view = document.getElementById(`view-tab-${k}`);
-        const btn = document.getElementById(`nav-tab-${k}`);
-        const active = k === tabKey;
-        view.classList.toggle('hidden', !active);
-        btn.className = active
-          ? 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-sky-600 text-sky-700 whitespace-nowrap flex items-center gap-2 cursor-pointer'
-          : 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2 cursor-pointer';
-      });
-    }
-
-    // Office Cash Drawer / CDM Verification
-    function getCurrentMetaKey() {
-      const preset = document.getElementById('filter-preset').value;
-      if (preset === 'today' || preset === 'yesterday' || preset === 'single') {
-        return document.getElementById('filter-date').value || 'default';
-      }
-      return 'range_or_all';
-    }
-
-    function loadOfficeMetaForCurrentFilter() {
-      const meta = officeMetaDB[getCurrentMetaKey()] || { physicalCash: '', cdmRef: '' };
-      document.getElementById('office-physical-cash').value = meta.physicalCash;
-      document.getElementById('office-cdm-ref').value = meta.cdmRef;
-    }
-
-    function saveOfficeMeta() {
-      officeMetaDB[getCurrentMetaKey()] = {
-        physicalCash: document.getElementById('office-physical-cash').value,
-        cdmRef: document.getElementById('office-cdm-ref').value
-      };
-      localStorage.setItem(META_STORAGE_KEY, JSON.stringify(officeMetaDB));
-    }
-
-    function autoFillOfficeCash() {
-      document.getElementById('office-physical-cash').value = window._currentExpectedCash || 0;
-      updateOfficeDepositCheck();
-    }
-
-    function updateOfficeDepositCheck() {
-      saveOfficeMeta();
-      const expected = window._currentExpectedCash || 0;
-      const rawInput = document.getElementById('office-physical-cash').value;
-      const diffEl = document.getElementById('office-deposit-diff');
-      const cardEl = document.getElementById('office-deposit-diff-card');
-
-      if (rawInput === '') {
-        diffEl.textContent = 'Enter Cash';
-        diffEl.className = 'text-sm font-bold text-slate-400 mt-1 block';
-        cardEl.className = 'p-3.5 rounded-xl bg-white border border-slate-200';
-        return;
-      }
-
-      const counted = Number(rawInput) || 0;
-      const diff = counted - expected;
-      diffEl.textContent = (diff > 0 ? '+' : '') + formatINR(diff);
-
-      if (diff === 0) {
-        diffEl.className = 'text-base font-extrabold text-[#059669] num-tabular mt-1 block';
-        cardEl.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-300';
-      } else {
-        diffEl.className = 'text-base font-extrabold text-[#DC2626] num-tabular mt-1 block';
-        cardEl.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-300';
-      }
-    }
-
-    // Manual Entry Modal
-    function openEntryModal(recordId = null) {
-      const form = document.getElementById('entry-form');
-      form.reset();
-      document.getElementById('edit-record-id').value = recordId || '';
-
-      if (recordId) {
-        const rec = reportsDB.find(r => r.id === recordId);
-        if (!rec) return;
-        document.getElementById('entry-modal-title').textContent = `Edit EOD Report – ${rec.boyName}`;
-        document.getElementById('form-date').value = rec.date;
-        document.getElementById('form-boy').value = rec.boyName;
-        document.getElementById('form-assigned').value = rec.assigned;
-        document.getElementById('form-delivered').value = rec.delivered;
-        document.getElementById('form-pickups').value = rec.pickups;
-        document.getElementById('form-packed').value = rec.packed;
-        document.getElementById('form-total-cod').value = rec.totalCod;
-        document.getElementById('form-upi').value = rec.upi;
-        document.getElementById('form-cash').value = rec.cash;
-        document.getElementById('d-500').value = rec.d500;
-        document.getElementById('d-200').value = rec.d200;
-        document.getElementById('d-100').value = rec.d100;
-        document.getElementById('d-50').value = rec.d50;
-        document.getElementById('d-20').value = rec.d20;
-        document.getElementById('d-10').value = rec.d10;
-        document.getElementById('d-coins').value = rec.coins;
-        document.getElementById('form-remarks').value = rec.remarks;
-      } else {
-        document.getElementById('entry-modal-title').textContent = 'Add Delivery Boy EOD Report';
-        document.getElementById('form-date').value = document.getElementById('filter-date').value || getTodayStr();
-      }
-
-      recalcEntryModal();
-      openModal('entry-modal');
-    }
-
-    function recalcEntryModal() {
-      const assigned = Math.max(0, Number(document.getElementById('form-assigned').value) || 0);
-      const delivered = Math.max(0, Number(document.getElementById('form-delivered').value) || 0);
-      document.getElementById('form-pending').value = Math.max(0, assigned - delivered);
-      const rate = assigned > 0 ? ((delivered / assigned) * 100).toFixed(1) : '0.0';
-      document.getElementById('form-rate-preview').textContent = `${rate}%`;
-
-      const totalCod = Math.max(0, Number(document.getElementById('form-total-cod').value) || 0);
-      const upi = Math.max(0, Number(document.getElementById('form-upi').value) || 0);
-      const cash = Math.max(0, Number(document.getElementById('form-cash').value) || 0);
-      document.getElementById('form-short').value = Math.max(0, totalCod - (upi + cash));
-
-      const denomTotal =
-        (Number(document.getElementById('d-500').value) || 0) * 500 +
-        (Number(document.getElementById('d-200').value) || 0) * 200 +
-        (Number(document.getElementById('d-100').value) || 0) * 100 +
-        (Number(document.getElementById('d-50').value) || 0) * 50 +
-        (Number(document.getElementById('d-20').value) || 0) * 20 +
-        (Number(document.getElementById('d-10').value) || 0) * 10 +
-        (Number(document.getElementById('d-coins').value) || 0);
-      document.getElementById('form-denom-total').textContent = formatINR(denomTotal);
-    }
-
-    function saveManualEntry(event) {
-      event.preventDefault();
-      const oldId = document.getElementById('edit-record-id').value;
-      if (oldId) reportsDB = reportsDB.filter(r => r.id !== oldId);
-
-      const newRec = {
-        date: document.getElementById('form-date').value,
-        boyName: document.getElementById('form-boy').value.trim(),
-        assigned: Number(document.getElementById('form-assigned').value) || 0,
-        delivered: Number(document.getElementById('form-delivered').value) || 0,
-        pending: Number(document.getElementById('form-pending').value) || 0,
-        pickups: Number(document.getElementById('form-pickups').value) || 0,
-        packed: Number(document.getElementById('form-packed').value) || 0,
-        totalCod: Number(document.getElementById('form-total-cod').value) || 0,
-        upi: Number(document.getElementById('form-upi').value) || 0,
-        cash: Number(document.getElementById('form-cash').value) || 0,
-        short: Number(document.getElementById('form-short').value) || 0,
-        d500: Number(document.getElementById('d-500').value) || 0,
-        d200: Number(document.getElementById('d-200').value) || 0,
-        d100: Number(document.getElementById('d-100').value) || 0,
-        d50: Number(document.getElementById('d-50').value) || 0,
-        d20: Number(document.getElementById('d-20').value) || 0,
-        d10: Number(document.getElementById('d-10').value) || 0,
-        coins: Number(document.getElementById('d-coins').value) || 0,
-        remarks: document.getElementById('form-remarks').value.trim()
-      };
-
-      mergeAllData([newRec], [], false);
-      closeModal('entry-modal');
-      showToast(`Saved report for ${newRec.boyName}.`, 'success');
-    }
-
-    function deleteRecord(id) {
-      const rec = reportsDB.find(r => r.id === id);
-      if (!rec) return;
-      reportsDB = reportsDB.filter(r => r.id !== id);
-      saveDB();
-      populateBoyFilterDropdown();
-      renderDashboard();
-      showToast(`Removed ${rec.boyName} (${rec.date}) from local view.`, 'info');
-    }
-
-    let clearConfirmTimer = null;
-    function confirmClearAllData(evt) {
-      const btn = evt.target;
-      if (btn.dataset.armed === 'true') {
-        reportsDB = [];
-        paymentsDB = [];
-        officeMetaDB = {};
-        saveDB();
-        localStorage.removeItem(META_STORAGE_KEY);
-        populateBoyFilterDropdown();
-        renderDashboard();
-        btn.dataset.armed = 'false';
-        btn.textContent = 'Clear Local Cache';
-        showToast('Local dashboard cache cleared.', 'info');
-      } else {
-        btn.dataset.armed = 'true';
-        btn.textContent = 'Click Again to Confirm!';
-        clearTimeout(clearConfirmTimer);
-        clearConfirmTimer = setTimeout(() => {
-          btn.dataset.armed = 'false';
-          btn.textContent = 'Clear Local Cache';
-        }, 4000);
-      }
-    }
-
-    // Offline CSV / JSON Import Fallback
-    function parseCSVText(csvText) {
-      const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (lines.length < 2) return [];
-      const splitLine = (line) => {
-        const res = [];
-        let cur = '', inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQ = !inQ;
-          } else if (ch === ',' && !inQ) {
-            res.push(cur.trim()); cur = '';
-          } else cur += ch;
-        }
-        res.push(cur.trim());
-        return res;
-      };
-      const headers = splitLine(lines[0]);
-      const out = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = splitLine(lines[i]);
-        if (cols.length < 2 || /^(total|grand total)/i.test(cols[0])) continue;
-        const obj = {};
-        headers.forEach((h, idx) => obj[h] = cols[idx] || '');
-        out.push(obj);
-      }
-      return out;
-    }
-
-    function parseRawContent(text, fileName = '') {
-      const t = text.trim();
-      if (!t) return { reports: [], payments: [] };
-      if (t.startsWith('{') || t.startsWith('[') || fileName.toLowerCase().endsWith('.json')) {
-        const parsed = JSON.parse(t);
-        if (Array.isArray(parsed)) return { reports: parsed, payments: [] };
-        return {
-          reports: parsed.reports || parsed.records || (parsed.boyName ? [parsed] : []),
-          payments: parsed.payments || []
-        };
-      }
-      return { reports: parseCSVText(t), payments: [] };
-    }
-
-    async function handleMultiFileUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      let reps = [], pays = [];
-      for (const file of files) {
-        try {
-          const parsed = parseRawContent(await file.text(), file.name);
-          reps = reps.concat(parsed.reports);
-          pays = pays.concat(parsed.payments);
-        } catch (e) {
-          showToast(`Error parsing ${file.name}`, 'error');
-        }
-      }
-      if (reps.length || pays.length) {
-        mergeAllData(reps, pays, false);
-        closeModal('offline-import-modal');
-        showToast(`Imported ${reps.length} reports & ${pays.length} payments.`, 'success');
-      }
-      event.target.value = '';
-    }
-
-    function handlePasteImport() {
-      try {
-        const parsed = parseRawContent(document.getElementById('paste-import-area').value);
-        if (!parsed.reports.length && !parsed.payments.length) {
-          showToast('No valid records found in pasted text.', 'error');
-          return;
-        }
-        mergeAllData(parsed.reports, parsed.payments, false);
-        document.getElementById('paste-import-area').value = '';
-        closeModal('offline-import-modal');
-        showToast(`Merged ${parsed.reports.length} reports.`, 'success');
-      } catch (e) {
-        showToast('Invalid CSV/JSON format.', 'error');
-      }
-    }
-
-    // Exports & WhatsApp Summary
-    function exportMasterCSV() {
-      const filtered = getFilteredReports();
-      if (!filtered.length) {
-        showToast('No reports in current filter to export.', 'error');
-        return;
-      }
-      const headers = [
-        'Date', 'BoyName', 'Assigned', 'Delivered', 'Pending', 'DeliveryPct',
-        'Pickups', 'Packed', 'TotalCOD', 'AccountUPI', 'CodCash', 'Short',
-        'Note500', 'Note200', 'Note100', 'Note50', 'Note20', 'Note10', 'Coins', 'DenomTotal', 'Remarks'
-      ];
-      const rows = filtered.map(r => {
-        const pct = r.assigned > 0 ? ((r.delivered / r.assigned) * 100).toFixed(1) : '0.0';
-        return [
-          r.date, `"${r.boyName.replace(/"/g, '""')}"`,
-          r.assigned, r.delivered, r.pending, pct,
-          r.pickups, r.packed, r.totalCod, r.upi, r.cash, r.short,
-          r.d500, r.d200, r.d100, r.d50, r.d20, r.d10, r.coins, r.denomTotal,
-          `"${r.remarks.replace(/"/g, '""')}"`
-        ].join(',');
-      });
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TIU_DC_Master_EOD_${document.getElementById('filter-date').value || getTodayStr()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${filtered.length} rows to CSV.`, 'success');
-    }
-
-    function copyWhatsAppSummary() {
-      const filtered = getFilteredReports();
-      if (!filtered.length) {
-        showToast('No reports in current view to copy.', 'error');
-        return;
-      }
-
-      const totals = filtered.reduce((acc, r) => {
-        acc.assigned += r.assigned;
-        acc.delivered += r.delivered;
-        acc.pending += r.pending;
-        acc.pickups += r.pickups;
-        acc.packed += r.packed;
-        acc.totalCod += r.totalCod;
-        acc.upi += r.upi;
-        acc.cash += r.cash;
-        acc.short += r.short;
-        acc.d500 += r.d500; acc.d200 += r.d200; acc.d100 += r.d100;
-        acc.d50 += r.d50; acc.d20 += r.d20; acc.d10 += r.d10; acc.coins += r.coins;
-        return acc;
-      }, { assigned: 0, delivered: 0, pending: 0, pickups: 0, packed: 0, totalCod: 0, upi: 0, cash: 0, short: 0, d500: 0, d200: 0, d100: 0, d50: 0, d20: 0, d10: 0, coins: 0 });
-
-      const rate = totals.assigned > 0 ? ((totals.delivered / totals.assigned) * 100).toFixed(1) : '0.0';
-      const dateHeader = document.getElementById('filter-date').value || 'Consolidated';
-
-      const boyLines = filtered.map(r => {
-        const bRate = r.assigned > 0 ? ((r.delivered / r.assigned) * 100).toFixed(0) : '0';
-        const shortTag = r.short > 0 ? ` | Short: ₹${r.short}` : '';
-        return `• *${r.boyName}*: ${r.delivered}/${r.assigned} (${bRate}%) | Pkp: ${r.pickups} | Cash: ₹${r.cash} | UPI: ₹${r.upi}${shortTag}`;
-      }).join('\n');
-
-      const notesLine = `500×${totals.d500}, 200×${totals.d200}, 100×${totals.d100}, 50×${totals.d50}, 20×${totals.d20}, 10×${totals.d10}, Coins:₹${totals.coins}`;
-      const cdmRef = document.getElementById('office-cdm-ref').value.trim();
-
-      const msg = [
-        `*TIU DC – LIVE MASTER EOD REPORT (${dateHeader})*`,
-        `━━━━━━━━━━━━━━━━━━━━`,
-        `📦 *Assigned:* ${totals.assigned} | *Delivered:* ${totals.delivered} | *Pending:* ${totals.pending}`,
-        `📈 *Team Delivery %:* ${rate}% _(Excl. Pickups)_`,
-        `🔄 *Pickups:* ${totals.pickups} | *Packed:* ${totals.packed}`,
-        `━━━━━━━━━━━━━━━━━━━━`,
-        `💰 *Total COD:* ₹${totals.totalCod.toLocaleString('en-IN')}`,
-        `💵 *COD Cash:* ₹${totals.cash.toLocaleString('en-IN')}`,
-        `📲 *Account/UPI:* ₹${totals.upi.toLocaleString('en-IN')}`,
-        `⚠️ *Total Short:* ₹${totals.short.toLocaleString('en-IN')}`,
-        `🧾 *Notes:* ${notesLine}`,
-        cdmRef ? `🏦 *CDM Ref:* ${cdmRef}` : '',
-        `━━━━━━━━━━━━━━━━━━━━`,
-        `*BOY-WISE BREAKDOWN:*`,
-        boyLines
-      ].filter(Boolean).join('\n');
-
-      copyTextFallback(msg);
-      showToast('WhatsApp Office EOD Summary copied to clipboard!', 'success');
-    }
-
-    function copyAppsScriptCode() {
-      copyTextFallback(document.getElementById('apps-script-code').textContent);
-      showToast('Google Apps Script code copied! Paste it into Extensions -> Apps Script.', 'success');
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
-
-    // Modal Helpers
-    function openModal(id) {
-      if (id === 'roster-modal') renderRosterModalList();
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    // Load Sample Data for UI Testing
-    function loadDemoData() {
-      const today = getTodayStr();
-      const sampleReports = [
-        {
-          date: today, boyName: 'Burugupalli Hari Manikanta', assigned: 48, delivered: 45, pending: 3,
-          pickups: 7, packed: 6, totalCod: 16400, upi: 6900, cash: 9500, short: 0,
-          d500: 15, d200: 6, d100: 6, d50: 4, d20: 0, d10: 0, coins: 0,
-          remarks: '3 door locked - customer requested tomorrow delivery'
-        },
-        {
-          date: today, boyName: 'Subramanyam Rupa', assigned: 52, delivered: 48, pending: 4,
-          pickups: 9, packed: 9, totalCod: 19200, upi: 8200, cash: 11000, short: 0,
-          d500: 18, d200: 8, d100: 4, d50: 0, d20: 0, d10: 0, coins: 0,
-          remarks: 'All COD cash & UPI tallied'
-        },
-        {
-          date: today, boyName: 'Rajesh K', assigned: 40, delivered: 33, pending: 7,
-          pickups: 5, packed: 4, totalCod: 12100, upi: 4400, cash: 7500, short: 200,
-          d500: 12, d200: 5, d100: 3, d50: 4, d20: 0, d10: 0, coins: 0,
-          remarks: '₹200 customer UPI pending confirmation'
-        },
-        {
-          date: today, boyName: 'Mahesh V', assigned: 42, delivered: 39, pending: 3,
-          pickups: 6, packed: 6, totalCod: 13800, upi: 5800, cash: 8000, short: 0,
-          d500: 14, d200: 3, d100: 3, d50: 2, d20: 0, d10: 0, coins: 0,
-          remarks: 'Smooth route'
-        }
-      ];
-
-      const samplePayments = [
-        { date: today, boyName: 'Burugupalli Hari Manikanta', paymentMode: 'Cash', amount: 9500, referenceUtr: 'Office Handover', receivedBy: 'DC Cashier', remarks: 'Full cash handed over' },
-        { date: today, boyName: 'Burugupalli Hari Manikanta', paymentMode: 'Account/UPI', amount: 6900, referenceUtr: 'UPI-433918274', receivedBy: 'TIU QR', remarks: 'QR verified' },
-        { date: today, boyName: 'Subramanyam Rupa', paymentMode: 'Bank Deposit', amount: 11000, referenceUtr: 'HDFC-CDM-9921', receivedBy: 'CDM Machine', remarks: 'Slip attached' },
-        { date: today, boyName: 'Subramanyam Rupa', paymentMode: 'Account/UPI', amount: 8200, referenceUtr: 'UPI-433920112', receivedBy: 'TIU QR', remarks: '' },
-        { date: today, boyName: 'Rajesh K', paymentMode: 'Cash', amount: 7500, referenceUtr: 'Office Handover', receivedBy: 'DC Cashier', remarks: '₹200 short pending' }
-      ];
-
-      if (!rosterList.includes('Suresh Babu')) rosterList.push('Suresh Babu'); // Shows 1 pending boy in tracker!
-      mergeAllData(sampleReports, samplePayments, false);
-      document.getElementById('filter-preset').value = 'today';
-      handlePresetChange();
-      showToast('Loaded sample live team reports, payments & roster.', 'success');
-    }
-
-    // Initialize Application
-    window.addEventListener('DOMContentLoaded', () => {
-      loadDB();
-      document.getElementById('filter-date').value = getTodayStr();
-      populateBoyFilterDropdown();
-      renderDashboard();
-      handleAutoRefreshChange();
-
-      // Automatically trigger live cloud sync on page load if URL is saved
-      if (localStorage.getItem(GSHEET_URL_KEY)) {
-        syncFromCloud(true);
-      }
-    });
-  </script>
+      resolve();
+    },'image/png');
+  });
+}
+
+function updateConnStatus(){
+  const el=$('syncStatus'); if(!el) return;
+  const last=localStorage.getItem('tiuLastSyncTime');
+  if(syncUrl){
+    el.textContent = last ? `✓ Connected to Office Admin (Last uploaded at ${last})` : '✓ Connected to Office Admin';
+    el.style.color='#16834a';
+    el.style.fontWeight='bold';
+  }else{
+    el.textContent = 'Not linked yet (Open the 1-click setup link sent by Office Admin)';
+    el.style.color='#b45309';
+    el.style.fontWeight='normal';
+  }
+}
+
+function saveSyncUrl(){
+  const u=$('syncUrl').value.trim();
+  if(!u.startsWith('https://script.google.com/macros/s/') || !u.endsWith('/exec')){
+    alert('Paste the deployed Google Apps Script Web App URL ending in /exec.'); return;
+  }
+  syncUrl=u; localStorage.setItem('tiuSyncUrl',u);
+  updateConnStatus(); render();
+  alert('Admin Sync URL saved! Your reports will now upload automatically.');
+}
+
+async function syncNow(){
+  if(!syncUrl){alert('Admin Sync URL not set.');return;}
+  await flushPendingSync();
+  alert('Sync completed.');
+}
+
+window.addEventListener('online', flushPendingSync);
+init();calc();cashCalc();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
 </body>
 </html>

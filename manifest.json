@@ -1,0 +1,25 @@
+{
+  "name": "TIU DC \u2013 Delivery Boy App",
+  "short_name": "TIU DC",
+  "description": "Daily delivery & COD reporting \u00b7 Auto Admin Upload + WhatsApp Share",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f6",
+  "theme_color": "#20252b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
