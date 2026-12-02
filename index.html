@@ -40,9 +40,9 @@ input[type=number]{appearance:textfield}
 .btn.danger{background:#fff0ef;color:var(--red)}
 .btn.small{width:auto;padding:8px 10px;font-size:12px;margin:4px}
 .pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f2fc;color:#14558a;font-size:12px;font-weight:bold}
-.record{border-top:1px solid var(--line);padding:11px 0}
+.record{border-top:1px solid var(--line);padding:12px 0}
 .record:first-child{border-top:0}
-.record strong{display:block}
+.record strong{display:block;margin-bottom:3px}
 .right{float:right}
 .note{font-size:12px;color:#65758a;line-height:1.5}
 .success{color:var(--green);font-weight:bold}
@@ -90,6 +90,7 @@ h3{font-size:15px;margin:4px 0 8px}
 .status-ok{background:#e8f5ec;color:#12683b;border:1px solid #86efac}
 .status-warn{background:#fff6d9;color:#805d00;border:1px solid #fde047}
 .status-err{background:#ffebeb;color:#b42318;border:1px solid #fca5a5}
+.hist-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 
 @media(max-width:560px){
  main{padding:9px}
@@ -135,13 +136,13 @@ h3{font-size:15px;margin:4px 0 8px}
       <div class="metric"><span class="muted">COD account / UPI</span><b id="mUpi">₹0</b></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>Today's summary</h3>
+      <h3>Today's summary (<span id="homeTodayDate"></span>)</h3>
       <div id="todaySummary" class="muted">No report saved for today.</div>
       <div id="homeConnBadge" style="margin-top:8px"></div>
     </div>
     <div class="card">
-      <h3>Quick Backup</h3>
-      <p class="note">Tapping <strong>Upload to Admin &amp; Share (WhatsApp)</strong> saves on this phone, replaces any earlier entry for the same date on the Admin Dashboard, and shares the report image.</p>
+      <h3>Daily Auto-Reset &amp; History</h3>
+      <p class="note">Every new day automatically starts with a clean blank form for today while keeping all previous days saved permanently in your <strong>History</strong> tab and in Google Sheets.</p>
       <button class="btn secondary" onclick="exportCSV()">Export this phone's reports (CSV)</button>
     </div>
   </section>
@@ -191,7 +192,7 @@ h3{font-size:15px;margin:4px 0 8px}
       <p class="note" id="calc">Pending deliveries: 0</p>
     </div>
 
-    <!-- SINGLE COMBINED ACTION BUTTON: UPLOAD (REPLACES OLD) + SHARE ON WHATSAPP -->
+    <!-- SINGLE COMBINED ACTION BUTTON: UPLOAD (REPLACES SAME-DAY ONLY) + SHARE ON WHATSAPP -->
     <button id="mainUploadShareBtn" class="btn green" style="font-size:16px;padding:15px" onclick="uploadAndShareReport()">Upload to Admin &amp; Share (WhatsApp)</button>
     <div id="uploadFeedback" class="status-banner hidden"></div>
   </section>
@@ -209,7 +210,20 @@ h3{font-size:15px;margin:4px 0 8px}
       <button class="btn" onclick="savePayment()">Save &amp; Upload Payment</button>
     </div>
     <div class="card">
-      <h3>Saved reports &amp; payments</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">Saved reports &amp; payments (<span id="histCount">0</span>)</h3>
+        <button type="button" class="btn small secondary" style="margin:0" onclick="$('histDateFilter').value='';renderHistory()">Show All</button>
+      </div>
+      <div class="hist-bar">
+        <div>
+          <label style="margin:0 0 4px;font-size:11px">Filter by Date</label>
+          <input id="histDateFilter" type="date" style="padding:8px;font-size:14px" onchange="renderHistory()">
+        </div>
+        <div>
+          <label style="margin:0 0 4px;font-size:11px">Search Name / Remarks</label>
+          <input id="histSearch" type="text" placeholder="Search..." style="padding:8px;font-size:14px" oninput="renderHistory()">
+        </div>
+      </div>
       <div id="records"></div>
     </div>
   </section>
@@ -252,7 +266,6 @@ h3{font-size:15px;margin:4px 0 8px}
 </main>
 
 <script>
-// Optional: Paste your Google Apps Script /exec URL here so every phone works out-of-the-box without setup:
 const DEFAULT_ADMIN_SYNC_URL = "";
 
 const $=id=>document.getElementById(id);
@@ -266,6 +279,7 @@ let names=get('boyNames',['Boy 1','Boy 2','Boy 3','Boy 4','Boy 5']);
 while(names.length<5) names.push('Boy '+(names.length+1));
 let profile=localStorage.getItem('profile')||names[0];
 let syncUrl = localStorage.getItem('tiuSyncUrl') || DEFAULT_ADMIN_SYNC_URL;
+let activeSessionDay = today();
 
 // Handle 1-click WhatsApp setup URL parameters (?sync=...&boy=...)
 (function applyQuerySetup(){
@@ -298,7 +312,36 @@ function refreshNames(){
   for(let i=0;i<5;i++){const el=$('name'+i);if(el)el.value=names[i]||'';}
 }
 
+function clearEntryFields(keepBoyName = true){
+  const savedBoy = keepBoyName ? ($('entryBoyName').value.trim() || (profile && !profile.startsWith('Boy ') ? profile : '')) : '';
+  ['assigned','delivered','picked','packed','codTotal','codUpi','codCash','n500','n200','n100','n50','n20','n10','coins','remarks'].forEach(id=>{
+    if($(id)) $(id).value = '';
+  });
+  $('entryBoyName').value = savedBoy;
+  const fb = $('uploadFeedback');
+  if(fb) fb.classList.add('hidden');
+  calc();
+  cashCalc();
+}
+
+// Automatically detect new day (next morning or after midnight) and start fresh blank form for today
+function checkDayRollover(){
+  const nowDay = today();
+  const lastOpenedDay = localStorage.getItem('tiuLastOpenedDay') || '';
+  if(lastOpenedDay !== nowDay || activeSessionDay !== nowDay){
+    activeSessionDay = nowDay;
+    localStorage.setItem('tiuLastOpenedDay', nowDay);
+    $('date').value = nowDay;
+    $('payDate').value = nowDay;
+    clearEntryFields(true);
+    loadExistingIntoForm();
+    render();
+    renderHistory();
+  }
+}
+
 function showTab(tabId){
+  checkDayRollover();
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===tabId));
   if(tabId==='history') renderHistory();
@@ -306,6 +349,7 @@ function showTab(tabId){
   window.scrollTo(0,0);
 }
 
+// Load saved report ONLY if one already exists for the chosen date (otherwise start clean blank)
 function loadExistingIntoForm(){
   const d = $('date').value || today();
   const currentBoy = $('entryBoyName').value.trim() || (profile && !profile.startsWith('Boy ') ? profile : '');
@@ -332,11 +376,16 @@ function loadExistingIntoForm(){
     $('remarks').value = existing.remarks || '';
     calc();
     cashCalc();
+  } else {
+    clearEntryFields(true);
   }
 }
 
 function init(){
-  ['date','payDate'].forEach(x=>$(x).value=today());
+  const nowDay = today();
+  activeSessionDay = nowDay;
+  localStorage.setItem('tiuLastOpenedDay', nowDay);
+  ['date','payDate'].forEach(x=>$(x).value=nowDay);
   refreshNames();
   if($('syncUrl')) $('syncUrl').value=syncUrl;
   updateConnStatus();
@@ -358,6 +407,7 @@ function init(){
   });
 
   render();
+  renderHistory();
   if(navigator.onLine && syncUrl) flushPendingSync();
 }
 
@@ -438,6 +488,7 @@ async function uploadAndShareReport(){
     synced: false
   };
 
+  // Replace ONLY same Date + Boy so every other day remains saved permanently in History
   reports = reports.filter(x => !(x.date === dateVal && (x.boy||'').trim().toLowerCase() === boyName.toLowerCase()));
   reports.push(r);
   put('reports', reports);
@@ -458,7 +509,7 @@ async function uploadAndShareReport(){
 
 async function pushToAdminCloud(targetReport){
   if(!syncUrl){
-    showFeedback('✓ Saved on phone (replaced older entry). Open Admin link once to sync online.', 'warn');
+    showFeedback('✓ Saved in History on phone. Open Admin link once to sync online.', 'warn');
     return;
   }
   try{
@@ -481,9 +532,9 @@ async function pushToAdminCloud(targetReport){
     localStorage.setItem('tiuLastSyncTime', timeStr);
     updateConnStatus();
     renderHistory();
-    showFeedback('✓ Uploaded to Admin Dashboard (Previous entry replaced) · Opening Share…', 'ok');
+    showFeedback('✓ Saved in History & Uploaded to Google Sheet · Opening Share…', 'ok');
   }catch(e){
-    showFeedback('✓ Saved on phone. Will auto-replace on Admin Dashboard when internet returns.', 'warn');
+    showFeedback('✓ Saved in History on phone. Will auto-upload to Google Sheet when internet returns.', 'warn');
   }
 }
 
@@ -515,11 +566,12 @@ function savePayment(){
     body.set('payload',JSON.stringify({device:profile,reports,cashCounts,payments}));
     fetch(syncUrl,{method:'POST',mode:'no-cors',body}).catch(()=>{});
   }
-  alert('Payment saved & uploaded to Admin Dashboard.');
+  alert('Payment saved in History & uploaded to Google Sheet.');
 }
 
 function render(){
   let day=today();
+  if($('homeTodayDate')) $('homeTodayDate').textContent = day;
   let r=reports.filter(x=>x.date===day && (x.boy||'').trim().toLowerCase()===(profile||'').trim().toLowerCase());
   if(!r.length) r=reports.filter(x=>x.date===day);
   let sum=k=>r.reduce((s,x)=>s+(+x[k]||0),0);
@@ -532,7 +584,7 @@ function render(){
   $('mUpi').textContent=money(u);
   $('todaySummary').textContent=r.length
     ? `${r[r.length-1].boy} · Assigned: ${a} | Delivered: ${d} | Pickups: ${sum('picked')} | Total COD: ${money(sum('codTotal'))}`
-    : 'No report saved for today.';
+    : 'No report saved for today yet. Tap "Daily Report + Cash" to enter today\'s report.';
   const badge=$('homeConnBadge');
   if(badge){
     badge.innerHTML = syncUrl
@@ -543,13 +595,36 @@ function render(){
 }
 
 function renderHistory(){
-  let h='';
-  reports.slice().reverse().forEach(r=>{
-    const syncTag = r.synced ? ' · ✓ Admin Synced' : (syncUrl ? ' · ⏳ Pending Sync' : '');
-    h+=`<div class="record"><strong>${escapeHtml(r.date)} · ${escapeHtml(r.boy)}</strong><span class="muted">Assigned ${r.assigned} | Delivered ${r.delivered} | Pickups ${r.picked||0} | Packed ${r.packed||0} | Total done ${r.totalDeliveredPacked??((r.delivered||0)+(r.packed||0))} | COD ${money(r.codTotal)} · Cash ${money(r.codCash)} · UPI ${money(r.codUpi)}${syncTag}</span></div>`;
+  const fDate = ($('histDateFilter')?.value || '').trim();
+  const fQuery = ($('histSearch')?.value || '').trim().toLowerCase();
+
+  const filteredReps = reports.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).filter(r=>{
+    if(fDate && r.date !== fDate) return false;
+    if(fQuery && !`${r.boy} ${r.date} ${r.remarks||''}`.toLowerCase().includes(fQuery)) return false;
+    return true;
   });
-  payments.slice().reverse().forEach(p=>h+=`<div class="record"><strong>${escapeHtml(p.date)} · ${escapeHtml(p.boy)} · ${escapeHtml(p.mode)}</strong><span class="muted">${money(p.amount)} · ${escapeHtml(p.ref||'No reference')} · ${escapeHtml(p.receivedBy||'')}</span></div>`);
-  $('records').innerHTML=h||'<span class="muted">No history saved yet.</span>';
+
+  const filteredPays = payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).filter(p=>{
+    if(fDate && p.date !== fDate) return false;
+    if(fQuery && !`${p.boy} ${p.date} ${p.mode} ${p.ref||''}`.toLowerCase().includes(fQuery)) return false;
+    return true;
+  });
+
+  if($('histCount')) $('histCount').textContent = filteredReps.length + filteredPays.length;
+
+  let h='';
+  filteredReps.forEach(r=>{
+    const syncTag = r.synced ? ' · ✓ Sheet Synced' : (syncUrl ? ' · ⏳ Pending Sync' : '');
+    const pct = r.assigned ? ((r.delivered/r.assigned)*100).toFixed(1) : '0.0';
+    h+=`<div class="record">
+      <strong>${escapeHtml(r.date)} · ${escapeHtml(r.boy)} (${pct}%)</strong>
+      <span class="muted">Assigned ${r.assigned} | Delivered ${r.delivered} | Pickups ${r.picked||0} | Packed ${r.packed||0} | Total done ${r.totalDeliveredPacked??((r.delivered||0)+(r.packed||0))}</span><br>
+      <span class="muted">COD ${money(r.codTotal)} · Cash ${money(r.codCash)} · UPI ${money(r.codUpi)} · Short ${money(r.shortAmount||0)}${syncTag}</span>
+      ${r.remarks ? `<br><span class="muted">Remarks: ${escapeHtml(r.remarks)}</span>` : ''}
+    </div>`;
+  });
+  filteredPays.forEach(p=>h+=`<div class="record"><strong>${escapeHtml(p.date)} · ${escapeHtml(p.boy)} · ${escapeHtml(p.mode)}</strong><span class="muted">${money(p.amount)} · ${escapeHtml(p.ref||'No reference')} · ${escapeHtml(p.receivedBy||'')}</span></div>`);
+  $('records').innerHTML=h||'<span class="muted">No history records match this filter.</span>';
 }
 
 function saveNames(){
@@ -708,6 +783,8 @@ async function syncNow(){
 }
 
 window.addEventListener('online', flushPendingSync);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkDayRollover(); });
+setInterval(checkDayRollover, 60000);
 init();calc();cashCalc();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
