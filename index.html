@@ -39,7 +39,7 @@ input[type=number]{appearance:textfield}
 .btn.secondary{background:#e8eef5;color:#19334d}
 .btn.danger{background:#fff0ef;color:var(--red)}
 .btn.small{width:auto;padding:8px 10px;font-size:12px;margin:4px}
-.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f2fc;color:#14558a;font-size:12px;font-weight:bold}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#e8f2fc;color:#14558a;font-size:12px;font-weight:bold}
 .record{border-top:1px solid var(--line);padding:12px 0}
 .record:first-child{border-top:0}
 .record strong{display:block;margin-bottom:3px}
@@ -86,10 +86,11 @@ h3{font-size:15px;margin:4px 0 8px}
 .field-help{font-size:11px;color:#667085;margin:5px 0 0}
 #remarks{font-size:16px;min-height:66px}
 
-.status-banner{margin-top:10px;padding:11px 13px;border-radius:9px;font-size:13px;font-weight:bold;text-align:center}
-.status-ok{background:#e8f5ec;color:#12683b;border:1px solid #86efac}
-.status-warn{background:#fff6d9;color:#805d00;border:1px solid #fde047}
-.status-err{background:#ffebeb;color:#b42318;border:1px solid #fca5a5}
+/* Admin Delivery Confirmation Banner & Visual Sign */
+.admin-receipt{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.receipt-sent{background:#e6f5eb;color:#12683b;border:2px solid #16834a}
+.receipt-pending{background:#fff6d9;color:#805d00;border:2px solid #e0ad18}
+.receipt-err{background:#ffebeb;color:#b42318;border:2px solid #c62828}
 .hist-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 
 @media(max-width:560px){
@@ -138,7 +139,7 @@ h3{font-size:15px;margin:4px 0 8px}
     <div class="card" style="margin-top:12px">
       <h3>Today's summary (<span id="homeTodayDate"></span>)</h3>
       <div id="todaySummary" class="muted">No report saved for today.</div>
-      <div id="homeConnBadge" style="margin-top:8px"></div>
+      <div id="homeConnBadge" style="margin-top:10px"></div>
     </div>
     <div class="card">
       <h3>Daily Auto-Reset &amp; History</h3>
@@ -151,7 +152,10 @@ h3{font-size:15px;margin:4px 0 8px}
   <section id="entry" class="panel">
     <div class="card report-sheet" id="reportSheet">
       <h2>TIU DC – DAILY EOD REPORT</h2>
-      <input id="date" class="date-box" type="date" aria-label="Report date">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <span id="entryAdminBadge" class="pill" style="background:#f1f5f9;color:#475569">Ready for New Entry</span>
+        <input id="date" class="date-box" style="margin:0" type="date" aria-label="Report date">
+      </div>
       <div class="form-grid two">
         <div style="grid-column:1/-1"><input id="entryBoyName" type="text" placeholder="Enter delivery boy name"></div>
       </div>
@@ -192,9 +196,12 @@ h3{font-size:15px;margin:4px 0 8px}
       <p class="note" id="calc">Pending deliveries: 0</p>
     </div>
 
-    <!-- SINGLE COMBINED ACTION BUTTON: UPLOAD (REPLACES SAME-DAY ONLY) + SHARE ON WHATSAPP -->
+    <!-- CLEAR ADMIN UPLOAD RECEIPT BOX (GURTHU) -->
+    <div id="uploadFeedback" class="admin-receipt hidden"></div>
+
+    <!-- SINGLE COMBINED ACTION BUTTON -->
     <button id="mainUploadShareBtn" class="btn green" style="font-size:16px;padding:15px" onclick="uploadAndShareReport()">Upload to Admin &amp; Share (WhatsApp)</button>
-    <div id="uploadFeedback" class="status-banner hidden"></div>
+    <button id="retryUploadOnlyBtn" class="btn secondary hidden" style="font-size:14px;padding:11px" onclick="retryOnlyAdminUpload()">↻ Re-send to Admin Dashboard Only</button>
   </section>
 
   <!-- HISTORY TAB -->
@@ -266,7 +273,7 @@ h3{font-size:15px;margin:4px 0 8px}
 </main>
 
 <script>
-const DEFAULT_ADMIN_SYNC_URL = "";
+const DEFAULT_ADMIN_SYNC_URL = "https://script.google.com/macros/s/AKfycbxO0_fiFxb295SamfEgUiHxh_eCgejSPtdn_5JGV3dEDITQ9u0ZegpBMfqsVQikedNg/exec";
 
 const $=id=>document.getElementById(id);
 const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -279,6 +286,9 @@ let names=get('boyNames',['Boy 1','Boy 2','Boy 3','Boy 4','Boy 5']);
 while(names.length<5) names.push('Boy '+(names.length+1));
 let profile=localStorage.getItem('profile')||names[0];
 let syncUrl = localStorage.getItem('tiuSyncUrl') || DEFAULT_ADMIN_SYNC_URL;
+if(!localStorage.getItem('tiuSyncUrl') && DEFAULT_ADMIN_SYNC_URL){
+  localStorage.setItem('tiuSyncUrl', DEFAULT_ADMIN_SYNC_URL);
+}
 let activeSessionDay = today();
 
 // Handle 1-click WhatsApp setup URL parameters (?sync=...&boy=...)
@@ -312,19 +322,53 @@ function refreshNames(){
   for(let i=0;i<5;i++){const el=$('name'+i);if(el)el.value=names[i]||'';}
 }
 
-function clearEntryFields(keepBoyName = true){
-  const savedBoy = keepBoyName ? ($('entryBoyName').value.trim() || (profile && !profile.startsWith('Boy ') ? profile : '')) : '';
-  ['assigned','delivered','picked','packed','codTotal','codUpi','codCash','n500','n200','n100','n50','n20','n10','coins','remarks'].forEach(id=>{
+function updateEntryReceiptUI(existingReport){
+  const badge = $('entryAdminBadge');
+  const box = $('uploadFeedback');
+  const retryBtn = $('retryUploadOnlyBtn');
+  if(!badge || !box) return;
+
+  if(!existingReport){
+    badge.textContent = 'Ready for New Entry';
+    badge.style.background = '#f1f5f9';
+    badge.style.color = '#475569';
+    box.classList.add('hidden');
+    if(retryBtn) retryBtn.classList.add('hidden');
+    return;
+  }
+
+  if(existingReport.synced){
+    const t = existingReport.syncedTime || '';
+    badge.textContent = '✓ Sent to Admin' + (t ? ` (${t})` : '');
+    badge.style.background = '#e6f5eb';
+    badge.style.color = '#12683b';
+    box.innerHTML = `<span>✅ ADMIN DASHBOARD UPDATED</span><span>${escapeHtml(t || 'Done')}</span>`;
+    box.className = 'admin-receipt receipt-sent';
+    box.classList.remove('hidden');
+    if(retryBtn) retryBtn.classList.add('hidden');
+  } else {
+    badge.textContent = syncUrl ? '⏳ Pending Admin Upload' : '⚠️ Admin Link Missing';
+    badge.style.background = '#fff6d9';
+    badge.style.color = '#805d00';
+    box.innerHTML = syncUrl
+      ? `<span>⏳ SAVED ON PHONE · UPLOADING TO ADMIN...</span><span>Pending</span>`
+      : `<span>⚠️ NOT LINKED TO ADMIN · Open Setup Link Once</span><span>Offline</span>`;
+    box.className = 'admin-receipt receipt-pending';
+    box.classList.remove('hidden');
+    if(retryBtn && syncUrl) retryBtn.classList.remove('hidden');
+  }
+}
+
+// Always clear form fields completely (blank name & numbers) for clean fresh entry
+function clearEntryFields(hideBanner = true){
+  ['entryBoyName','assigned','delivered','picked','packed','codTotal','codUpi','codCash','n500','n200','n100','n50','n20','n10','coins','remarks'].forEach(id=>{
     if($(id)) $(id).value = '';
   });
-  $('entryBoyName').value = savedBoy;
-  const fb = $('uploadFeedback');
-  if(fb) fb.classList.add('hidden');
+  if(hideBanner) updateEntryReceiptUI(null);
   calc();
   cashCalc();
 }
 
-// Automatically detect new day (next morning or after midnight) and start fresh blank form for today
 function checkDayRollover(){
   const nowDay = today();
   const lastOpenedDay = localStorage.getItem('tiuLastOpenedDay') || '';
@@ -334,7 +378,6 @@ function checkDayRollover(){
     $('date').value = nowDay;
     $('payDate').value = nowDay;
     clearEntryFields(true);
-    loadExistingIntoForm();
     render();
     renderHistory();
   }
@@ -349,38 +392,6 @@ function showTab(tabId){
   window.scrollTo(0,0);
 }
 
-// Load saved report ONLY if one already exists for the chosen date (otherwise start clean blank)
-function loadExistingIntoForm(){
-  const d = $('date').value || today();
-  const currentBoy = $('entryBoyName').value.trim() || (profile && !profile.startsWith('Boy ') ? profile : '');
-  const existing = currentBoy
-    ? reports.find(r => r.date === d && (r.boy||'').trim().toLowerCase() === currentBoy.toLowerCase())
-    : reports.find(r => r.date === d);
-
-  if(existing){
-    $('entryBoyName').value = existing.boy || '';
-    $('assigned').value = existing.assigned ?? '';
-    $('delivered').value = existing.delivered ?? '';
-    $('picked').value = existing.picked ?? '';
-    $('packed').value = existing.packed ?? '';
-    $('codTotal').value = existing.codTotal ?? '';
-    $('codUpi').value = existing.codUpi ?? '';
-    $('codCash').value = existing.codCash ?? '';
-    $('n500').value = existing.n500 || '';
-    $('n200').value = existing.n200 || '';
-    $('n100').value = existing.n100 || '';
-    $('n50').value = existing.n50 || '';
-    $('n20').value = existing.n20 || '';
-    $('n10').value = existing.n10 || '';
-    $('coins').value = existing.coins || '';
-    $('remarks').value = existing.remarks || '';
-    calc();
-    cashCalc();
-  } else {
-    clearEntryFields(true);
-  }
-}
-
 function init(){
   const nowDay = today();
   activeSessionDay = nowDay;
@@ -390,14 +401,8 @@ function init(){
   if($('syncUrl')) $('syncUrl').value=syncUrl;
   updateConnStatus();
 
-  if(profile && !profile.startsWith('Boy ')){
-    $('entryBoyName').value = profile;
-  } else {
-    $('entryBoyName').value = '';
-  }
-
-  loadExistingIntoForm();
-  $('date').addEventListener('change', loadExistingIntoForm);
+  // Always start with clean blank entry form
+  clearEntryFields(true);
 
   ['assigned','delivered','packed','codTotal','codUpi','codCash'].forEach(x=>{
     const el=$(x); if(el) el.addEventListener('input',()=>{calc();cashCalc();});
@@ -439,14 +444,104 @@ function cashCalc(){
   $('cashCalc').textContent=`TOTAL ${(['n500','n200','n100','n50','n20','n10','coins'].some(id=>$(id).value.trim())) ? money(total) : '—'} · Difference from COD cash: ${(['codCash','n500','n200','n100','n50','n20','n10','coins'].some(id=>$(id).value.trim())) ? money(total-cash) : '—'}`;
 }
 
-function showFeedback(msg, type='ok'){
-  const el=$('uploadFeedback');
-  el.textContent=msg;
-  el.className='status-banner '+(type==='ok'?'status-ok':(type==='warn'?'status-warn':'status-err'));
-  el.classList.remove('hidden');
+function buildReportCanvas(){
+  const a=+$('assigned').value,d=+$('delivered').value,p=+$('packed').value;
+  const pct=a?d/a*100:0, account=+$('codUpi').value, cash=+$('codCash').value, cod=+$('codTotal').value;
+  const short=account+cash-cod, den=cashTotal();
+  const good=pct>=85, low=pct<76;
+  const perfText=good?'GOOD PERFORMANCE':(low?'IMPROVE PERFORMANCE':'KEEP IMPROVING');
+  const perfColor=good?'#16834a':(low?'#c62828':'#d5a20b');
+  const vals={
+    date:$('date').value||'',name:$('entryBoyName').value.trim()||'—',
+    assigned:$('assigned').value||'0',delivered:$('delivered').value||'0',percent:pct.toFixed(2)+'%',
+    pickups:$('picked').value||'0',packed:$('packed').value||'0',totalDone:$('totalDone').textContent,
+    cod:money(cod),account:money(account),cash:money(cash),short:money(short),
+    den:money(den),remarks:$('remarks').value||'—'
+  };
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const W=1080,H=1780;canvas.width=W;canvas.height=H;
+  ctx.fillStyle='#f2f4f6';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#20252b';ctx.fillRect(0,0,W,150);
+  ctx.fillStyle='#f47b20';ctx.fillRect(0,145,W,9);
+  ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.fillText('TIU DC',58,70);
+  ctx.font='bold 34px Arial';ctx.fillText('DAILY EOD REPORT',58,119);
+  ctx.textAlign='right';ctx.font='bold 28px Arial';ctx.fillText(vals.date,1020,119);ctx.textAlign='left';
+
+  function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+  function text(str,x,y,size,color='#20252b',weight='bold'){ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial`;ctx.fillText(String(str),x,y);}
+  function metric(x,y,w,h,label,value,accent='#f47b20',fill='#fff'){
+    roundRect(x,y,w,h,18,fill,'#d8dee5');ctx.fillStyle=accent;ctx.fillRect(x,y,9,h);
+    text(label,x+28,y+43,24,'#5b6570','bold');text(value,x+28,y+103,45,'#20252b','bold');
+  }
+
+  roundRect(42,180,996,94,16,'#fff','#d8dee5');
+  text('DELIVERY BOY',68,220,21,'#66717c');text(vals.name,68,253,31);
+
+  const mw=320,mh=135,xs=[42,380,718],ys=[300,453];
+  metric(xs[0],ys[0],mw,mh,'ASSIGNED',vals.assigned,'#f47b20');
+  metric(xs[1],ys[0],mw,mh,'DELIVERED',vals.delivered,'#f47b20');
+  metric(xs[2],ys[0],mw,mh,'DELIVERY %',vals.percent,perfColor);
+  metric(xs[0],ys[1],mw,mh,'PICKUPS',vals.pickups,'#17617d');
+  metric(xs[1],ys[1],mw,mh,'PACKED',vals.packed,'#17617d');
+  metric(xs[2],ys[1],mw,mh,'TOTAL',vals.totalDone,'#17617d');
+
+  roundRect(42,612,996,210,18,'#fff','#d8dee5');
+  text('DELIVERY PERFORMANCE',72,660,25,'#5b6570');
+  text(perfText,72,714,40,perfColor);
+  const bx=72,by=755,bw=920,bh=24;
+  roundRect(bx,by,bw,bh,12,'#e7ebef');
+  ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.clip();
+  ctx.fillStyle=perfColor;ctx.fillRect(bx,by,bw*Math.max(0,Math.min(100,pct))/100,bh);ctx.restore();
+  text('0%',72,804,18,'#66717c','normal');ctx.textAlign='center';text('75%',bx+bw*.75,804,18,'#66717c','normal');ctx.textAlign='right';text('100%',992,804,18,'#66717c','normal');ctx.textAlign='left';
+
+  roundRect(42,850,996,265,18,'#fff','#d8dee5');
+  text('COD RECONCILIATION',72,900,27,'#20252b');
+  metric(65,925,290,115,'COD',vals.cod,'#17617d');
+  metric(395,925,290,115,'ACCOUNT',vals.account,'#17617d');
+  metric(725,925,290,115,'COD CASH',vals.cash,'#17617d');
+
+  const alertFlag=short>1;
+  roundRect(42,1140,996,142,18,alertFlag?'#ffebeb':'#e8f5ec',alertFlag?'#c62828':'#16834a');
+  text('SHORT',72,1188,24,alertFlag?'#9f1d1d':'#12683b');
+  text(vals.short,72,1248,48,alertFlag?'#c62828':'#16834a');
+  if(alertFlag){ctx.textAlign='right';text('CHECK / SHORT COLLECTION',1005,1242,23,'#c62828');ctx.textAlign='left';}
+
+  roundRect(42,1310,996,225,18,'#fff','#d8dee5');
+  text('CASH DENOMINATION',72,1360,27,'#20252b');
+  const denItems=[['₹500',$('n500').value||'0'],['₹200',$('n200').value||'0'],['₹100',$('n100').value||'0'],['₹50',$('n50').value||'0'],['₹20',$('n20').value||'0'],['₹10',$('n10').value||'0'],['COINS',money($('coins').value)]];
+  denItems.forEach((it,i)=>{let col=i%4,row=Math.floor(i/4),x=72+col*235,y=1415+row*52;text(it[0],x,y,20,'#66717c');text(it[1],x+88,y,22,'#20252b');});
+  ctx.fillStyle='#f47b20';ctx.fillRect(72,1495,936,3);
+  text('TOTAL',72,1525,22,'#5b6570');ctx.textAlign='right';text(vals.den,1008,1525,30,'#20252b');ctx.textAlign='left';
+
+  roundRect(42,1560,996,125,18,'#fff','#d8dee5');
+  text('REMARKS',72,1605,21,'#66717c');
+  ctx.fillStyle='#20252b';ctx.font='24px Arial';
+  const remark=vals.remarks.length>78?vals.remarks.slice(0,75)+'…':vals.remarks;
+  ctx.fillText(remark,72,1650);
+  ctx.fillStyle='#20252b';ctx.fillRect(42,1710,996,3);
+  text('TIU DC  •  DAILY DELIVERY & COD REPORT',58,1750,20,'#66717c','normal');
+
+  return { canvas, fileName: 'TIU-DC-EOD-'+vals.date+'-'+vals.name.replace(/[^a-z0-9]/gi,'_')+'.png', title: 'TIU DC EOD Report - '+vals.name };
 }
 
-async function uploadAndShareReport(){
+function triggerImmediateShare(canvasObj){
+  canvasObj.canvas.toBlob(blob=>{
+    if(!blob) return;
+    const file = new File([blob], canvasObj.fileName, {type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title: canvasObj.title}).catch(()=>{});
+    } else {
+      const url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download=file.name; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      alert('Report image downloaded! Open WhatsApp and attach from Gallery.');
+    }
+  }, 'image/png');
+}
+
+let lastSubmittedReport = null;
+
+function uploadAndShareReport(){
   let a=+$('assigned').value, d=+$('delivered').value, p=+$('packed').value;
   let total=+$('codTotal').value, upi=+$('codUpi').value, cash=+$('codCash').value;
   let dateVal=$('date').value;
@@ -485,33 +580,46 @@ async function uploadAndShareReport(){
     coins: +$('coins').value,
     remarks: $('remarks').value,
     uploadedAt: new Date().toISOString(),
-    synced: false
+    synced: false,
+    syncedTime: ''
   };
 
-  // Replace ONLY same Date + Boy so every other day remains saved permanently in History
   reports = reports.filter(x => !(x.date === dateVal && (x.boy||'').trim().toLowerCase() === boyName.toLowerCase()));
   reports.push(r);
   put('reports', reports);
+  lastSubmittedReport = r;
 
+  // Build image & trigger WhatsApp share immediately
+  const canvasObj = buildReportCanvas();
+  triggerImmediateShare(canvasObj);
+
+  // Clear form fields immediately so next boy / next entry starts completely blank
+  clearEntryFields(false);
+  updateEntryReceiptUI(r);
   render();
   renderHistory();
 
-  const btn = $('mainUploadShareBtn');
-  if(btn){ btn.disabled = true; btn.textContent = 'Uploading to Admin & Opening Share…'; }
+  // Push to Google Sheet / Admin Dashboard in background
+  pushToAdminCloud(r);
+}
 
-  try{
-    await pushToAdminCloud(r);
-    await shareCurrentImageOnly();
-  } finally {
-    if(btn){ btn.disabled = false; btn.textContent = 'Upload to Admin & Share (WhatsApp)'; }
-  }
+async function retryOnlyAdminUpload(){
+  const target = lastSubmittedReport || reports[reports.length - 1];
+  if(target) await pushToAdminCloud(target);
 }
 
 async function pushToAdminCloud(targetReport){
   if(!syncUrl){
-    showFeedback('✓ Saved in History on phone. Open Admin link once to sync online.', 'warn');
+    updateEntryReceiptUI(targetReport);
     return;
   }
+  const box = $('uploadFeedback');
+  if(box){
+    box.innerHTML = `<span>🔄 UPLOADING TO ADMIN DASHBOARD...</span><span>Please wait</span>`;
+    box.className = 'admin-receipt receipt-pending';
+    box.classList.remove('hidden');
+  }
+
   try{
     const body = new URLSearchParams();
     body.set('payload', JSON.stringify({
@@ -523,34 +631,46 @@ async function pushToAdminCloud(targetReport){
       cashCounts: cashCounts,
       payments: payments
     }));
-    await fetch(syncUrl, {method:'POST', mode:'no-cors', body});
+
+    await fetch(syncUrl, {method:'POST', mode:'no-cors', keepalive:true, body});
+
+    const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     if(targetReport){
       targetReport.synced = true;
+      targetReport.syncedTime = timeStr;
       put('reports', reports);
     }
-    const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     localStorage.setItem('tiuLastSyncTime', timeStr);
     updateConnStatus();
+    render();
     renderHistory();
-    showFeedback('✓ Saved in History & Uploaded to Google Sheet · Opening Share…', 'ok');
+    updateEntryReceiptUI(targetReport);
   }catch(e){
-    showFeedback('✓ Saved in History on phone. Will auto-upload to Google Sheet when internet returns.', 'warn');
+    if(targetReport){
+      targetReport.synced = false;
+      put('reports', reports);
+    }
+    updateEntryReceiptUI(targetReport);
   }
 }
 
 async function flushPendingSync(){
   if(!syncUrl) return;
-  const unsynced = reports.some(r => !r.synced);
-  if(!unsynced && !payments.length) return;
+  const unsynced = reports.filter(r => !r.synced);
+  if(!unsynced.length && !payments.length) return;
   try{
     const body = new URLSearchParams();
     body.set('payload', JSON.stringify({action:'upsertReport', replaceExisting:true, device: profile, reports, cashCounts, payments}));
-    await fetch(syncUrl, {method:'POST', mode:'no-cors', body});
-    reports.forEach(r => r.synced = true);
-    put('reports', reports);
+    await fetch(syncUrl, {method:'POST', mode:'no-cors', keepalive:true, body});
     const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    reports.forEach(r => {
+      if(!r.synced){ r.synced = true; r.syncedTime = timeStr; }
+    });
+    put('reports', reports);
     localStorage.setItem('tiuLastSyncTime', timeStr);
     updateConnStatus();
+    render();
+    renderHistory();
   }catch(e){}
 }
 
@@ -564,7 +684,7 @@ function savePayment(){
   if(syncUrl){
     const body=new URLSearchParams();
     body.set('payload',JSON.stringify({device:profile,reports,cashCounts,payments}));
-    fetch(syncUrl,{method:'POST',mode:'no-cors',body}).catch(()=>{});
+    fetch(syncUrl,{method:'POST',mode:'no-cors',keepalive:true,body}).catch(()=>{});
   }
   alert('Payment saved in History & uploaded to Google Sheet.');
 }
@@ -572,8 +692,7 @@ function savePayment(){
 function render(){
   let day=today();
   if($('homeTodayDate')) $('homeTodayDate').textContent = day;
-  let r=reports.filter(x=>x.date===day && (x.boy||'').trim().toLowerCase()===(profile||'').trim().toLowerCase());
-  if(!r.length) r=reports.filter(x=>x.date===day);
+  let r=reports.filter(x=>x.date===day);
   let sum=k=>r.reduce((s,x)=>s+(+x[k]||0),0);
   let a=sum('assigned'),d=sum('delivered'),c=sum('codCash'),u=sum('codUpi');
   $('mAssigned').textContent=a;
@@ -582,14 +701,23 @@ function render(){
   $('mPending').textContent=a-d;
   $('mCash').textContent=money(c);
   $('mUpi').textContent=money(u);
-  $('todaySummary').textContent=r.length
-    ? `${r[r.length-1].boy} · Assigned: ${a} | Delivered: ${d} | Pickups: ${sum('picked')} | Total COD: ${money(sum('codTotal'))}`
+
+  const lastRep = r.length ? r[r.length-1] : null;
+  $('todaySummary').textContent = lastRep
+    ? `${lastRep.boy} · Assigned: ${a} | Delivered: ${d} | Pickups: ${sum('picked')} | Total COD: ${money(sum('codTotal'))}`
     : 'No report saved for today yet. Tap "Daily Report + Cash" to enter today\'s report.';
+
   const badge=$('homeConnBadge');
   if(badge){
-    badge.innerHTML = syncUrl
-      ? `<span class="pill" style="background:#e8f5ec;color:#12683b">✓ Connected to Office Admin</span>`
-      : `<span class="pill" style="background:#fff6d9;color:#805d00">Offline Mode (Open Admin link once)</span>`;
+    if(!syncUrl){
+      badge.innerHTML = `<span class="pill" style="background:#fff6d9;color:#805d00">⚠️ Offline Mode (Open Admin link once)</span>`;
+    } else if(lastRep && lastRep.synced){
+      badge.innerHTML = `<span class="pill" style="background:#e6f5eb;color:#12683b">✅ Today's Report Sent to Admin (${escapeHtml(lastRep.syncedTime || 'Done')})</span>`;
+    } else if(lastRep && !lastRep.synced){
+      badge.innerHTML = `<span class="pill" style="background:#fff6d9;color:#805d00">⏳ Today's Report Saved on Phone (Pending Admin Upload)</span>`;
+    } else {
+      badge.innerHTML = `<span class="pill" style="background:#e8f2fc;color:#14558a">✓ Connected to Office Admin</span>`;
+    }
   }
   refreshNames();
 }
@@ -614,12 +742,14 @@ function renderHistory(){
 
   let h='';
   filteredReps.forEach(r=>{
-    const syncTag = r.synced ? ' · ✓ Sheet Synced' : (syncUrl ? ' · ⏳ Pending Sync' : '');
+    const syncBadge = r.synced
+      ? `<span class="pill" style="background:#e6f5eb;color:#12683b;margin-left:6px">✅ Sent to Admin ${r.syncedTime ? '('+escapeHtml(r.syncedTime)+')' : ''}</span>`
+      : `<span class="pill" style="background:#fff6d9;color:#805d00;margin-left:6px">⏳ Pending Upload</span>`;
     const pct = r.assigned ? ((r.delivered/r.assigned)*100).toFixed(1) : '0.0';
     h+=`<div class="record">
-      <strong>${escapeHtml(r.date)} · ${escapeHtml(r.boy)} (${pct}%)</strong>
+      <strong>${escapeHtml(r.date)} · ${escapeHtml(r.boy)} (${pct}%) ${syncBadge}</strong>
       <span class="muted">Assigned ${r.assigned} | Delivered ${r.delivered} | Pickups ${r.picked||0} | Packed ${r.packed||0} | Total done ${r.totalDeliveredPacked??((r.delivered||0)+(r.packed||0))}</span><br>
-      <span class="muted">COD ${money(r.codTotal)} · Cash ${money(r.codCash)} · UPI ${money(r.codUpi)} · Short ${money(r.shortAmount||0)}${syncTag}</span>
+      <span class="muted">COD ${money(r.codTotal)} · Cash ${money(r.codCash)} · UPI ${money(r.codUpi)} · Short ${money(r.shortAmount||0)}</span>
       ${r.remarks ? `<br><span class="muted">Remarks: ${escapeHtml(r.remarks)}</span>` : ''}
     </div>`;
   });
@@ -636,8 +766,7 @@ function saveNames(){
 
 function setProfile(){
   let i=+$('settingsBoy').value;profile=names[i]||names[0];localStorage.setItem('profile',profile);
-  if(!profile.startsWith('Boy ')) $('entryBoyName').value=profile;
-  refreshNames();render();loadExistingIntoForm();alert('Phone assignment saved.');
+  refreshNames();render();alert('Phone assignment saved.');
 }
 
 function csvCell(x){return '"'+String(x??'').replaceAll('"','""')+'"'}
@@ -652,104 +781,8 @@ function exportBackup(){download('delivery-backup-'+profile.replace(/[^a-z0-9]/g
 function restoreBackup(){
   let f=$('restoreFile').files[0];if(!f){alert('Choose a backup JSON file');return}
   let rd=new FileReader();
-  rd.onload=()=>{try{let b=JSON.parse(rd.result);reports=b.reports||[];cashCounts=b.cashCounts||[];payments=b.payments||[];names=b.names||names;profile=b.profile||profile;put('reports',reports);put('cashCounts',cashCounts);put('payments',payments);put('boyNames',names);localStorage.setItem('profile',profile);refreshNames();loadExistingIntoForm();render();renderHistory();alert('Backup restored.')}catch(e){alert('Invalid backup file.')}};
+  rd.onload=()=>{try{let b=JSON.parse(rd.result);reports=b.reports||[];cashCounts=b.cashCounts||[];payments=b.payments||[];names=b.names||names;profile=b.profile||profile;put('reports',reports);put('cashCounts',cashCounts);put('payments',payments);put('boyNames',names);localStorage.setItem('profile',profile);refreshNames();render();renderHistory();alert('Backup restored.')}catch(e){alert('Invalid backup file.')}};
   rd.readAsText(f);
-}
-
-function shareCurrentImageOnly(){
-  return new Promise(resolve=>{
-    const a=+$('assigned').value,d=+$('delivered').value,p=+$('packed').value;
-    const pct=a?d/a*100:0, account=+$('codUpi').value, cash=+$('codCash').value, cod=+$('codTotal').value;
-    const short=account+cash-cod, den=cashTotal();
-    const good=pct>=85, low=pct<76;
-    const perfText=good?'GOOD PERFORMANCE':(low?'IMPROVE PERFORMANCE':'KEEP IMPROVING');
-    const perfColor=good?'#16834a':(low?'#c62828':'#d5a20b');
-    const vals={
-      date:$('date').value||'',name:$('entryBoyName').value.trim()||'—',
-      assigned:$('assigned').value||'0',delivered:$('delivered').value||'0',percent:pct.toFixed(2)+'%',
-      pickups:$('picked').value||'0',packed:$('packed').value||'0',totalDone:$('totalDone').textContent,
-      cod:money(cod),account:money(account),cash:money(cash),short:money(short),
-      den:money(den),remarks:$('remarks').value||'—'
-    };
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-    const W=1080,H=1780;canvas.width=W;canvas.height=H;
-    ctx.fillStyle='#f2f4f6';ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#20252b';ctx.fillRect(0,0,W,150);
-    ctx.fillStyle='#f47b20';ctx.fillRect(0,145,W,9);
-    ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.fillText('TIU DC',58,70);
-    ctx.font='bold 34px Arial';ctx.fillText('DAILY EOD REPORT',58,119);
-    ctx.textAlign='right';ctx.font='bold 28px Arial';ctx.fillText(vals.date,1020,119);ctx.textAlign='left';
-
-    function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
-    function text(str,x,y,size,color='#20252b',weight='bold'){ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial`;ctx.fillText(String(str),x,y);}
-    function metric(x,y,w,h,label,value,accent='#f47b20',fill='#fff'){
-      roundRect(x,y,w,h,18,fill,'#d8dee5');ctx.fillStyle=accent;ctx.fillRect(x,y,9,h);
-      text(label,x+28,y+43,24,'#5b6570','bold');text(value,x+28,y+103,45,'#20252b','bold');
-    }
-
-    roundRect(42,180,996,94,16,'#fff','#d8dee5');
-    text('DELIVERY BOY',68,220,21,'#66717c');text(vals.name,68,253,31);
-
-    const mw=320,mh=135,xs=[42,380,718],ys=[300,453];
-    metric(xs[0],ys[0],mw,mh,'ASSIGNED',vals.assigned,'#f47b20');
-    metric(xs[1],ys[0],mw,mh,'DELIVERED',vals.delivered,'#f47b20');
-    metric(xs[2],ys[0],mw,mh,'DELIVERY %',vals.percent,perfColor);
-    metric(xs[0],ys[1],mw,mh,'PICKUPS',vals.pickups,'#17617d');
-    metric(xs[1],ys[1],mw,mh,'PACKED',vals.packed,'#17617d');
-    metric(xs[2],ys[1],mw,mh,'TOTAL',vals.totalDone,'#17617d');
-
-    roundRect(42,612,996,210,18,'#fff','#d8dee5');
-    text('DELIVERY PERFORMANCE',72,660,25,'#5b6570');
-    text(perfText,72,714,40,perfColor);
-    const bx=72,by=755,bw=920,bh=24;
-    roundRect(bx,by,bw,bh,12,'#e7ebef');
-    ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.clip();
-    ctx.fillStyle=perfColor;ctx.fillRect(bx,by,bw*Math.max(0,Math.min(100,pct))/100,bh);ctx.restore();
-    text('0%',72,804,18,'#66717c','normal');ctx.textAlign='center';text('75%',bx+bw*.75,804,18,'#66717c','normal');ctx.textAlign='right';text('100%',992,804,18,'#66717c','normal');ctx.textAlign='left';
-
-    roundRect(42,850,996,265,18,'#fff','#d8dee5');
-    text('COD RECONCILIATION',72,900,27,'#20252b');
-    metric(65,925,290,115,'COD',vals.cod,'#17617d');
-    metric(395,925,290,115,'ACCOUNT',vals.account,'#17617d');
-    metric(725,925,290,115,'COD CASH',vals.cash,'#17617d');
-
-    const alertFlag=short>1;
-    roundRect(42,1140,996,142,18,alertFlag?'#ffebeb':'#e8f5ec',alertFlag?'#c62828':'#16834a');
-    text('SHORT',72,1188,24,alertFlag?'#9f1d1d':'#12683b');
-    text(vals.short,72,1248,48,alertFlag?'#c62828':'#16834a');
-    if(alertFlag){ctx.textAlign='right';text('CHECK / SHORT COLLECTION',1005,1242,23,'#c62828');ctx.textAlign='left';}
-
-    roundRect(42,1310,996,225,18,'#fff','#d8dee5');
-    text('CASH DENOMINATION',72,1360,27,'#20252b');
-    const denItems=[['₹500',$('n500').value||'0'],['₹200',$('n200').value||'0'],['₹100',$('n100').value||'0'],['₹50',$('n50').value||'0'],['₹20',$('n20').value||'0'],['₹10',$('n10').value||'0'],['COINS',money($('coins').value)]];
-    denItems.forEach((it,i)=>{let col=i%4,row=Math.floor(i/4),x=72+col*235,y=1415+row*52;text(it[0],x,y,20,'#66717c');text(it[1],x+88,y,22,'#20252b');});
-    ctx.fillStyle='#f47b20';ctx.fillRect(72,1495,936,3);
-    text('TOTAL',72,1525,22,'#5b6570');ctx.textAlign='right';text(vals.den,1008,1525,30,'#20252b');ctx.textAlign='left';
-
-    roundRect(42,1560,996,125,18,'#fff','#d8dee5');
-    text('REMARKS',72,1605,21,'#66717c');
-    ctx.fillStyle='#20252b';ctx.font='24px Arial';
-    const remark=vals.remarks.length>78?vals.remarks.slice(0,75)+'…':vals.remarks;
-    ctx.fillText(remark,72,1650);
-    ctx.fillStyle='#20252b';ctx.fillRect(42,1710,996,3);
-    text('TIU DC  •  DAILY DELIVERY & COD REPORT',58,1750,20,'#66717c','normal');
-
-    canvas.toBlob(async blob=>{
-      if(!blob){alert('Report uploaded, but image could not be generated.');resolve();return;}
-      const file=new File([blob],'TIU-DC-EOD-'+vals.date+'-'+vals.name.replace(/[^a-z0-9]/gi,'_')+'.png',{type:'image/png'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        try{
-          await navigator.share({files:[file],title:'TIU DC EOD Report - '+vals.name});
-        }catch(e){}
-      }else{
-        const url=URL.createObjectURL(blob),a=document.createElement('a');
-        a.href=url;a.download=file.name;a.click();
-        setTimeout(()=>URL.revokeObjectURL(url),1500);
-        alert('Report uploaded! Report image downloaded so you can share it on WhatsApp.');
-      }
-      resolve();
-    },'image/png');
-  });
 }
 
 function updateConnStatus(){
@@ -783,7 +816,7 @@ async function syncNow(){
 }
 
 window.addEventListener('online', flushPendingSync);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkDayRollover(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ checkDayRollover(); flushPendingSync(); } });
 setInterval(checkDayRollover, 60000);
 init();calc();cashCalc();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
